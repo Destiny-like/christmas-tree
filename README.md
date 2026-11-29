@@ -1,2 +1,7 @@
-# christmas-tree
-Animated pink Christmas tree, snowfall, music, and surprise gifts.
+# 圣诞树
+
+一个适配手机可视区域的圣诞祝福页面：粉色圣诞树逐层生长，伴随六角雪花与圣诞铃音；三个礼盒分别装有圣诞袜、糖果手杖和姜饼小人。
+
+页面、图形和音效均内置于 `index.html`，下载后可离线打开。手机端将祝福置顶、控制按钮置底，支持重新生长、飘雪开关与铃音开关。音效在首次用户交互后播放。
+
+仓库私有不代表 GitHub Pages 站点私有；站点是否可发布及其访问权限取决于 GitHub 账号计划和 Pages 设置。

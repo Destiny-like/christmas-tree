@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#160f1b">
+  <meta name="description" content="一棵为你慢慢生长的粉色圣诞树。愿你的冬天，有光，有温柔。">
+  <title>冬日来信 · 一棵为你生长的圣诞树</title>
+  <style>
+    :root{color-scheme:dark;--paper:#f6e4df;--muted:#b49ba7;--gold:#d6b38b;--rose:#e9bdcf;--night:#160f1b}
+    *{box-sizing:border-box}
+    html,body{margin:0;min-width:320px;min-height:100%;background:var(--night)}
+    body{font-family:"Microsoft YaHei","PingFang SC",sans-serif;color:var(--paper);-webkit-font-smoothing:antialiased}
+    button{font:inherit;-webkit-tap-highlight-color:transparent}
+    button:focus-visible{outline:2px solid var(--gold);outline-offset:6px}
+    button:disabled{cursor:default}
+    ::selection{background:#85536a;color:#fff2eb}
+    .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    .page{position:relative;isolation:isolate;width:100%;height:100svh;min-height:700px;overflow:hidden;background:radial-gradient(ellipse at 45% 48%,#382034 0%,#251727 30%,#160f1b 65%,#100c15 100%)}
+    #scene{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+    .page::after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.18;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23fff' filter='url(%23n)' opacity='.17' d='M0 0h180v180H0z'/%3E%3C/svg%3E")}
+    .masthead{position:absolute;z-index:2;top:38px;left:5%;right:5%;display:flex;justify-content:space-between;align-items:center;pointer-events:none}
+    .brand{display:flex;align-items:center;gap:10px;color:#e8d3d1;font-size:12px;letter-spacing:.3em}
+    .brand svg{width:21px;height:26px;color:var(--gold)}
+    .edition{font-family:Georgia,"Times New Roman",serif;font-size:10px;letter-spacing:.17em;color:#c8acb0;display:flex;align-items:center;gap:17px}
+    .edition::before{content:"";width:34px;height:1px;background:#ad8b8b;opacity:.5}
+    .greeting{position:absolute;z-index:2;right:6%;top:26%;width:34%;max-width:520px;text-align:center;pointer-events:none}
+    .greeting-art{width:100%;opacity:0;transform:translateY(14px);transition:opacity 1.7s,transform 1.7s cubic-bezier(.16,1,.3,1)}
+    .greeting-art svg{display:block;width:100%;height:auto;overflow:visible}
+    .greeting.art-visible .greeting-art{opacity:1;transform:none}
+    .greeting .overline{margin:0 0 6px;color:#ba94a2;font-family:Georgia,serif;font-size:9px;letter-spacing:.28em}
+    .greeting-copy{font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:18px;line-height:1.9;letter-spacing:.19em;color:#dbc0ca;margin:19px 0 0}
+    .greeting-rule{height:25px;width:1px;background:linear-gradient(#a47e7f00,#bb969381,#a47e7f00);margin:17px auto 14px}
+    .gift-prompt{font-size:10px;line-height:1.8;letter-spacing:.12em;color:#af909f;margin:0}
+    .actions{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:28px;pointer-events:auto}
+    .action{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:40px;border-radius:3px;padding:0 14px;font-size:10px;letter-spacing:.08em;cursor:pointer;transition:background .25s,transform .25s,color .25s,border-color .25s}
+    .action:hover{transform:translateY(-2px)}
+    .action:active{transform:translateY(0) scale(.97)}
+    .action svg{width:14px;height:14px;stroke-width:1.5;flex:none}
+    .replay{background:#e8c6ce;color:#422b3c;border:1px solid #e8c6ce}
+    .replay:hover{background:#f4dce1;border-color:#f4dce1}
+    .quiet{background:#20152250;color:#cdb2bd;border:1px solid #68485b}
+    .quiet:hover{background:#422b3b;border-color:#9e7088}
+    .quiet[aria-pressed="false"]{color:#aa8e9f;border-color:#4c3649}
+    .audio[aria-pressed="true"] .sound-wave{animation:breathe 1.8s ease-in-out infinite}
+    .growth-status{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;color:#a48b9a;font-size:9px;letter-spacing:.09em;min-height:18px}
+    .status-dot{width:4px;height:4px;border-radius:50%;background:#e1c29b;animation:breathe 2.6s ease-in-out infinite}
+    .growth-status.complete .status-dot{animation:none}
+    .side-note{position:absolute;top:32%;left:5%;writing-mode:vertical-rl;font-family:Georgia,serif;font-style:italic;font-size:12px;letter-spacing:.2em;color:#b18b9b;opacity:.65;pointer-events:none}
+    .wish-target{position:absolute;z-index:1;padding:0;border:0;background:transparent;cursor:pointer;border-radius:48%;touch-action:manipulation}
+    .wish-target:focus-visible{outline:1px dashed #caa6b0;outline-offset:0}
+    .gift-target{position:absolute;z-index:3;padding:0;border:0;background:transparent;cursor:pointer;border-radius:6px;opacity:0;pointer-events:none;touch-action:manipulation;transition:opacity .5s,background .3s}
+    .gift-target.ready{opacity:1;pointer-events:auto}
+    .gift-target:hover{background:#ffd9b71a}
+    .gift-target::before{content:"";position:absolute;inset:19% 10% 1%;border:1px solid #f6d7a200;border-radius:3px;transition:border-color .3s}
+    .gift-target:hover::before{border-color:#f6d7a28c}
+    .gift-hint{position:absolute;bottom:-20px;left:50%;transform:translateX(-50%);color:#e0be9e;font-size:9px;letter-spacing:.1em;white-space:nowrap;animation:breathe 3s ease-in-out infinite}
+    .gift-hint::before{content:"";position:absolute;width:1px;height:10px;left:50%;top:-13px;background:#c8a58280}
+    .tree-caption{position:absolute;z-index:2;left:43%;bottom:5.3%;transform:translateX(-50%);text-align:center;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 1.4s}
+    .tree-caption.visible{opacity:1}
+    .tree-caption p{font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:15px;font-weight:400;letter-spacing:.28em;color:#dbb8c6;margin:0}
+    .tree-caption span{display:block;margin-top:9px;font-size:9px;color:#a28699;letter-spacing:.15em}
+    .footer{position:absolute;z-index:2;bottom:25px;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;color:#9e8091;font-size:8px;letter-spacing:.18em;pointer-events:none}
+    .footer .date{font-family:Georgia,serif;color:#c2a1ac;font-size:11px;letter-spacing:.13em}
+    .footer .line{display:inline-block;width:24px;height:1px;vertical-align:middle;background:#765466;margin:0 10px}
+    .wish-note{position:absolute;z-index:3;left:43%;top:19%;transform:translate(-50%,10px);font-family:"STKaiti","KaiTi",serif;font-size:19px;letter-spacing:.2em;white-space:nowrap;color:#ffe0cf;opacity:0;pointer-events:none;transition:opacity .6s,transform .9s}
+    .wish-note.show{opacity:1;transform:translate(-50%,-8px)}
+    .intro{animation:arrive 1.4s cubic-bezier(.16,1,.3,1) both}
+    .fallback{position:absolute;left:35%;top:48%;color:#e6c6d0;font-size:13px;line-height:2}
+    @keyframes arrive{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+    @keyframes breathe{50%{opacity:.45}}
+    @media(min-width:1800px){.greeting{right:10%;top:28%}.masthead,.footer{left:6%;right:6%}}
+    @media(max-width:1050px) and (min-width:701px){.greeting{right:3%;width:36%;top:26%}.greeting-copy{font-size:15px}.actions{gap:7px}.action{padding:0 10px;font-size:9px}.gift-prompt{font-size:9px}.side-note{left:4%}}
+    @media(max-width:700px){
+      .page{min-height:760px;height:100svh;background:radial-gradient(ellipse at 50% 53%,#352033 0%,#211524 38%,#140e1a 76%,#100c15 100%)}
+      .masthead{top:max(24px,env(safe-area-inset-top));left:7%;right:7%}.brand{font-size:11px;gap:7px;letter-spacing:.22em}.brand svg{width:18px;height:23px}.edition{font-size:8px;letter-spacing:.08em;gap:0}.edition::before{display:none}
+      .greeting{position:static;max-width:none;width:auto}.greeting-art{position:absolute;top:91px;right:8%;width:45%;max-width:230px;transform:translateY(8px)}.greeting .overline,.greeting-copy,.greeting-rule,.gift-prompt{display:none}
+      .side-note{writing-mode:horizontal-tb;top:121px;left:8%;font-size:12px;line-height:1.7;letter-spacing:.07em;max-width:110px}
+      .actions{position:absolute;z-index:3;left:0;right:0;bottom:calc(48px + env(safe-area-inset-bottom));gap:9px;margin:0}.action{height:37px;font-size:9px;padding:0 11px;gap:6px}.action svg{width:13px;height:13px}.growth-status{position:absolute;left:0;right:0;bottom:calc(21px + env(safe-area-inset-bottom));margin:0;font-size:8px;letter-spacing:.06em;gap:7px}
+      .tree-caption{left:50%;bottom:120px}.tree-caption p{font-size:12px;letter-spacing:.24em}.tree-caption span{font-size:8px;margin-top:8px}.footer{display:none}.wish-note{left:50%;top:29%;font-size:16px}.gift-hint{display:none}
+    }
+    @media(max-width:380px){.side-note{top:116px;font-size:11px}.greeting-art{top:88px}.actions{gap:7px}.action{padding:0 9px;gap:5px}}
+    @media(max-height:740px) and (min-width:701px){.page{min-height:620px}.masthead{top:25px}.greeting{top:23%}.greeting-copy{font-size:15px;margin-top:10px}.greeting-rule{height:18px;margin:10px auto}.actions{margin-top:20px}.tree-caption{bottom:5%}.footer{bottom:21px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+    /* The visible WebView height is the stage height, including older WeChat WebViews. */
+    :root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+    html,body{width:100%;height:100%;min-width:0;overflow:hidden;overscroll-behavior:none;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+    .page{height:100vh;height:var(--app-height,100vh);min-height:0;touch-action:manipulation}
+    .greeting{right:4.5%;top:33%;width:37%;max-width:600px}
+    .greeting-copy{white-space:nowrap;font-size:clamp(12px,1.3vw,18px)}
+    .tree-caption span{letter-spacing:.09em}
+    .gift-target:active{background:#ffd9b724}
+    .gift-hint{display:none}
+    @media(max-width:700px),(max-width:1050px) and (orientation:portrait){
+      .page{height:var(--app-height,100vh);min-height:0}.page::after{display:none}
+      .masthead,.side-note{display:none}
+      .greeting{position:static;max-width:none;width:auto}
+      .greeting-art,.greeting.art-visible .greeting-art{position:absolute;top:calc(10px + env(safe-area-inset-top,0px));left:50%;right:auto;width:calc(100% - 28px);max-width:560px;opacity:1;transform:translateX(-50%);transition:none}
+      .greeting .overline,.greeting-copy,.greeting-rule,.gift-prompt{display:none}
+      .actions{position:absolute;z-index:4;left:14px;right:14px;bottom:calc(12px + env(safe-area-inset-bottom,0px));height:44px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0}
+      .action{width:100%;height:44px;gap:6px;padding:0 6px;font-size:10px;letter-spacing:.02em;white-space:nowrap}
+      .action svg{width:14px;height:14px}
+      .growth-status{position:absolute;left:0;right:0;bottom:calc(62px + env(safe-area-inset-bottom,0px));margin:0;font-size:8px;letter-spacing:.05em;gap:6px;min-height:15px}
+      .tree-caption{left:50%;bottom:calc(89px + env(safe-area-inset-bottom,0px))}
+      .tree-caption p{font-size:12px;line-height:1.5;letter-spacing:.2em}
+      .tree-caption span{font-size:8px;line-height:1.5;margin-top:5px;letter-spacing:.08em}
+      .wish-note{left:50%;top:23%;font-size:15px}
+      .gift-hint,.footer{display:none}
+    }
+    @media(max-width:360px){.actions{left:10px;right:10px;gap:6px}.action{font-size:9px;gap:5px}.action svg{width:12px;height:12px}.tree-caption p{font-size:11px}.greeting-art,.greeting.art-visible .greeting-art{width:calc(100% - 20px)}}
+    @media(max-height:500px) and (min-width:701px){.greeting{top:23%;right:4%;width:43%}.greeting-copy{font-size:13px;margin-top:10px}.greeting-rule,.gift-prompt,.greeting .overline,.footer,.masthead .edition{display:none}.actions{margin-top:18px}.growth-status{margin-top:10px}.tree-caption{bottom:3%}.masthead{top:14px}.side-note{display:none}}
+  </style>
+
+  <script>
+  (function () {
+    function fitViewport() {
+      var view = window.visualViewport;
+      var height = Math.round(view && view.height ? view.height : window.innerHeight);
+      if (height > 0) document.documentElement.style.setProperty('--app-height', height + 'px');
+    }
+    fitViewport();
+    window.addEventListener('resize', fitViewport, {passive:true});
+    window.addEventListener('orientationchange', function () { fitViewport(); setTimeout(fitViewport, 160); setTimeout(fitViewport, 420); }, {passive:true});
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', fitViewport, {passive:true});
+    document.addEventListener('WeixinJSBridgeReady', fitViewport, false);
+    window.addEventListener('pageshow', fitViewport, {passive:true});
+  })();
+  </script>
+</head>
+<body>
+
+  <main class="page" id="page">
+    <canvas id="scene" aria-label="一棵由粉色丝绸枝叶、金色星光与蝴蝶组成的圣诞树，从树根开始逐层生长。" role="img"></canvas>
+    <header class="masthead intro">
+      <div class="brand"><svg viewBox="0 0 24 30" fill="none" aria-hidden="true"><path d="M12 2c0 8-2 11-9 13 7 2 9 5 9 13 0-8 2-11 9-13-7-2-9-5-9-13Z" stroke="currentColor"/><path d="M19 1v6M16 4h6" stroke="currentColor" stroke-width=".7"/></svg><span>冬日来信</span></div>
+      <div class="edition">A LITTLE CHRISTMAS MAGIC</div>
+    </header>
+    <aside class="greeting" id="greeting" aria-labelledby="title">
+      <h1 class="sr-only" id="title">Merry Christmas · 圣诞快乐</h1>
+      <p class="overline">A WISH, WRAPPED IN STARDUST</p>
+      <div class="greeting-art" role="img" aria-label="Merry Christmas 圣诞快乐英文艺术字"><svg xmlns="http://www.w3.org/2000/svg" width="1000" height="220" viewBox="0 0 1000 220" role="img" aria-labelledby="mc-title mc-desc">
+  <title id="mc-title">Merry Christmas</title>
+  <desc id="mc-desc">Merry Christmas on a single baseline, written in graceful rose ivory and champagne gold calligraphy.</desc>
+  <defs>
+    <linearGradient id="mc-ink" x1="0" y1="0" x2="0.8" y2="1">
+      <stop offset="0" stop-color="#fff0e6"/>
+      <stop offset="0.52" stop-color="#f0c8d5"/>
+      <stop offset="1" stop-color="#d8b081"/>
+    </linearGradient>
+  </defs>
+  <path d="M209.589 122.053C205.792 128.104 201.625 132.582 197.088 135.488C192.55 138.395 187.197 139.848 181.028 139.848C173.969 139.848 168.23 136.986 163.811 131.262C159.392 125.538 157.183 118.079 157.183 108.885C157.183 90.26 165.962 68.58 183.519 43.845C180.138 45.328 176.698 46.069 173.198 46.069C169.283 46.069 165.576 45.031 162.076 42.955L146.417 62.085L146.417 137.001L136.007 142.25L136.007 44.557C136.007 41.176 135.206 39.485 133.605 39.485C132.122 39.485 129.868 41.472 126.843 45.447C123.817 49.421 122.305 52.001 122.305 53.187C122.305 53.247 122.394 53.662 122.572 54.433C123.877 60.958 124.529 67.216 124.529 73.207C124.529 91.772 119.502 107.521 109.448 120.452C99.394 133.383 87.605 139.848 74.081 139.848C62.04 139.848 53.35 135.488 48.012 126.769L57.365 118.405L58.688 119.295C61.005 129.735 67.511 134.955 78.204 134.955C88.184 134.955 97.065 129.779 104.848 119.429C112.63 109.078 116.522 95.984 116.522 80.147C116.522 64.546 112.8 51.957 105.355 42.377C97.911 32.797 88.88 28.008 78.263 28.008C68.594 28.008 60.156 31.923 52.95 39.752C45.743 47.582 42.139 56.183 42.139 65.555C42.139 72.257 44.097 77.937 48.012 82.593C51.926 87.25 56.731 89.578 62.425 89.578C68.238 89.578 73.206 87.398 77.328 83.038C81.451 78.678 83.512 73.503 83.512 67.512C83.512 64.309 82.652 61.625 80.932 59.46C79.212 57.295 77.106 56.212 74.615 56.212C70.878 56.212 68.742 58.229 68.209 62.263L66.429 61.907C66.014 60.305 65.806 59.089 65.806 58.259C65.806 55.234 66.815 52.654 68.831 50.518C70.848 48.383 73.369 47.315 76.394 47.315C80.072 47.315 83.097 48.946 85.47 52.209C87.842 55.471 89.029 59.623 89.029 64.665C89.029 73.266 86.033 80.903 80.042 87.576C74.051 94.249 66.755 97.585 58.155 97.585C51.333 97.585 45.935 95.346 41.961 90.868C37.987 86.39 36 80.206 36 72.317C36 58.674 41.027 46.544 51.081 35.926C61.135 25.309 72.628 20 85.559 20C93.685 20 100.595 22.195 106.29 26.584C111.984 30.973 116.907 37.824 121.059 47.137C125.686 40.909 129.23 36.742 131.692 34.636C134.153 32.531 136.57 31.478 138.943 31.478C141.019 31.478 142.784 32.501 144.237 34.547C145.69 36.594 146.417 39.396 146.417 42.955L146.417 56.568L166.258 30.944C169.639 36.638 174.266 39.485 180.138 39.485C185.121 39.485 189.54 37.291 193.395 32.901L195.442 34.948C184.29 46.692 176.876 58.719 173.198 71.027C169.521 83.335 167.682 94.738 167.682 105.237C167.682 113.601 169.506 120.378 173.154 125.568C176.802 130.758 181.532 133.353 187.345 133.353C194.166 133.353 200.691 128.845 206.919 119.829ZM255.499 124.189C252 129.883 248.174 134.02 244.022 136.601C239.869 139.181 234.412 140.471 227.65 140.471C222.727 140.471 218.827 139.003 215.95 136.067C213.073 133.131 211.635 128.993 211.635 123.655C211.635 122.231 211.754 120.719 211.991 119.117C209.855 121.846 208.224 124.04 207.097 125.701L204.161 123.655C211.872 112.741 217.804 105.578 221.956 102.168C226.108 98.757 230.379 97.052 234.768 97.052C237.2 97.052 239.202 97.763 240.774 99.187C242.346 100.611 243.132 102.449 243.132 104.703C243.132 112.414 236.34 120.007 222.757 127.481C224.596 131.752 228.421 133.887 234.234 133.887C237.022 133.887 240.121 132.879 243.532 130.862C246.943 128.845 250.042 125.909 252.83 122.053ZM221.066 124.011C230.913 119.206 235.836 113.868 235.836 107.995C235.836 106.216 235.347 104.763 234.368 103.636C233.389 102.509 232.069 101.945 230.408 101.945C227.383 101.945 224.833 103.339 222.757 106.127C220.681 108.915 219.643 112.266 219.643 116.181C219.643 118.316 219.88 120.126 220.354 121.608C220.829 123.032 221.066 123.833 221.066 124.011ZM299.008 124.189C292.305 134.747 285.572 140.026 278.81 140.026C271.87 140.026 268.4 136.082 268.4 128.193C268.4 121.786 271.455 114.817 277.565 107.284C276.497 107.521 274.599 107.64 271.87 107.64C270.091 107.64 268.222 107.284 266.265 106.572C263.24 113.156 259.236 119.592 254.254 125.879L251.495 123.655C257.071 115.588 261.935 106.424 266.087 96.162C271.781 98.831 276.26 100.166 279.522 100.166C282.607 100.166 285.276 98.95 287.53 96.518L289.042 97.585C285.397 102.093 282.469 106.646 280.258 111.243C278.047 115.84 276.942 120.897 276.942 126.413C276.942 128.133 277.508 129.75 278.64 131.262C279.772 132.775 281.024 133.531 282.394 133.531C284.659 133.531 286.834 132.612 288.919 130.773C291.005 128.934 293.478 126.028 296.338 122.053ZM342.783 124.189C336.08 134.747 329.348 140.026 322.586 140.026C315.646 140.026 312.176 136.082 312.176 128.193C312.176 121.786 315.23 114.817 321.34 107.284C320.272 107.521 318.374 107.64 315.646 107.64C313.866 107.64 311.998 107.284 310.04 106.572C307.015 113.156 303.011 119.592 298.029 125.879L295.271 123.655C300.846 115.588 305.71 106.424 309.862 96.162C315.557 98.831 320.035 100.166 323.297 100.166C326.382 100.166 329.051 98.95 331.305 96.518L332.818 97.585C329.173 102.093 326.244 106.646 324.034 111.243C321.823 115.84 320.717 120.897 320.717 126.413C320.717 128.133 321.283 129.75 322.415 131.262C323.547 132.775 324.799 133.531 326.17 133.531C328.434 133.531 330.609 132.612 332.695 130.773C334.78 128.934 337.253 126.028 340.114 122.053ZM406.844 122.587C400.497 132.968 394.477 138.603 388.782 139.492L388.782 167.786C388.782 174.785 386.603 180.658 382.243 185.403C377.883 190.148 372.47 192.521 366.005 192.521C362.327 192.521 358.679 191.572 355.061 189.674C351.443 187.776 348.655 185.136 346.698 181.755L354.171 173.391L355.417 174.548C355.18 176.031 355.061 177.158 355.061 177.929C355.061 180.717 356.262 183.208 358.665 185.403C361.067 187.598 363.988 188.695 367.429 188.695C371.166 188.695 374.087 187.257 376.193 184.38C378.298 181.503 379.351 177.484 379.351 172.324L379.351 122.587C374.487 129.468 370.632 134.169 367.785 136.69C364.937 139.211 362.149 140.471 359.421 140.471C353.727 140.471 350.879 137.357 350.879 131.129L350.879 110.22C348.625 115.38 345.719 120.422 342.16 125.345L339.58 122.943C345.333 113.962 349.1 106.459 350.879 100.433L360.4 95.717L360.4 130.78C360.4 132.851 361.23 133.887 362.891 133.887L363.781 133.887C365.975 133.887 371.166 127.705 379.351 115.34L379.351 100.433L388.782 95.717L388.782 134.243C392.816 133.887 397.858 129.26 403.908 120.363ZM538.259 122.053C533.869 128.815 528.813 133.664 523.089 136.601C517.365 139.537 510.084 141.005 501.246 141.005C486.95 141.005 475.488 136.615 466.857 127.837C458.227 119.058 453.911 107.521 453.911 93.226C453.911 81.185 456.981 69.44 463.12 57.992C469.259 46.544 477.326 37.35 487.321 30.41C497.316 23.47 507.355 20 517.439 20C524.794 20 530.622 22.046 534.922 26.139C539.223 30.232 541.373 35.837 541.373 42.955C541.373 53.395 537.606 62.752 530.073 71.027C522.54 79.301 514.384 83.439 505.605 83.439C501.157 83.439 497.524 82.074 494.706 79.346C491.889 76.617 490.48 73.058 490.48 68.669C490.48 61.67 494.424 55.085 502.313 48.917L504.182 51.141C499.911 53.929 497.776 58.318 497.776 64.309C497.776 67.987 499.036 70.997 501.557 73.34C504.078 75.683 507.266 76.854 511.122 76.854C517.113 76.854 522.436 74.259 527.093 69.069C531.749 63.879 534.077 57.606 534.077 50.251C534.077 43.133 531.882 37.409 527.493 33.079C523.104 28.749 517.32 26.584 510.143 26.584C498.161 26.584 487.544 32.189 478.29 43.4C469.037 54.611 464.41 68.076 464.41 83.794C464.41 98.268 468.548 110.324 476.822 119.962C485.097 129.601 495.551 134.421 508.186 134.421C514.473 134.421 519.708 133.309 523.89 131.084C528.071 128.86 531.882 125.108 535.323 119.829ZM601.342 124.189C594.105 134.747 587.106 140.026 580.344 140.026C578.327 140.026 576.799 139.285 575.761 137.802C574.723 136.319 574.204 133.175 574.204 128.371L574.204 108.885C574.204 105.504 572.87 103.814 570.201 103.814C568.125 103.814 565.9 104.837 563.528 106.883C561.155 108.93 559.034 111.718 557.166 115.247C555.297 118.776 554.363 121.104 554.363 122.231L554.363 135.844L545.377 141.539L545.377 110.22C542.292 116.27 539.03 121.49 535.59 125.879L532.831 123.655C534.314 121.46 535.679 119.354 536.924 117.338C538.17 115.321 539.89 112.148 542.085 107.818C544.279 103.487 545.377 100.878 545.377 99.988L545.377 61.551C545.377 53.128 547.453 46.218 551.605 40.82C555.757 35.422 560.621 32.723 566.197 32.723C572.84 32.723 576.162 36.786 576.162 44.913C576.162 55.53 568.896 72.435 554.363 95.628L554.363 112.355C558.634 106.72 562.282 102.79 565.307 100.566C568.332 98.342 571.535 97.23 574.916 97.23C580.373 97.23 583.102 101.115 583.102 108.885L583.102 126.769C583.102 131.277 583.962 133.531 585.682 133.531C588.766 133.531 593.067 129.646 598.583 121.875ZM554.363 87.976C560.261 77.4 564.331 69.008 566.572 62.799C568.813 56.589 569.934 50.93 569.934 45.821C569.934 42.849 569.344 40.398 568.165 38.467C566.985 36.536 565.452 35.57 563.564 35.57C560.733 35.57 558.492 37.412 556.841 41.096C555.189 44.78 554.363 49.86 554.363 56.336ZM644.85 124.189C638.147 134.747 631.415 140.026 624.653 140.026C617.713 140.026 614.243 136.082 614.243 128.193C614.243 121.786 617.297 114.817 623.407 107.284C622.339 107.521 620.441 107.64 617.713 107.64C615.933 107.64 614.065 107.284 612.107 106.572C609.082 113.156 605.078 119.592 600.096 125.879L597.338 123.655C602.913 115.588 607.777 106.424 611.929 96.162C617.624 98.831 622.102 100.166 625.365 100.166C628.449 100.166 631.118 98.95 633.372 96.518L634.885 97.585C631.24 102.093 628.312 106.646 626.101 111.243C623.89 115.84 622.784 120.897 622.784 126.413C622.784 128.133 623.35 129.75 624.482 131.262C625.614 132.775 626.866 133.531 628.237 133.531C630.501 133.531 632.676 132.612 634.762 130.773C636.847 128.934 639.32 126.028 642.181 122.053ZM663.89 79.346L657.662 87.264L651.345 79.346L657.662 71.694ZM679.194 124.189C675.813 129.29 672.343 133.205 668.784 135.933C665.225 138.662 662.022 140.026 659.175 140.026C655.972 140.026 653.955 139.166 653.124 137.446C652.294 135.726 651.879 132.701 651.879 128.371L651.879 112.177C650.04 116.863 647.371 121.431 643.871 125.879L641.113 123.655C646.629 116.003 650.218 108.589 651.879 101.411L660.776 96.696L660.776 124.901C660.776 128.4 660.939 130.713 661.266 131.841C661.592 132.968 662.407 133.531 663.712 133.531C666.382 133.531 670.682 129.646 676.614 121.875ZM696.277 95.272C700.904 97.645 704.611 101.115 707.399 105.682C710.186 110.249 711.58 114.846 711.58 119.473C711.58 124.989 709.964 129.794 706.731 133.887C703.499 137.98 699.361 140.026 694.319 140.026C691.828 140.026 689.129 139.196 686.223 137.535C683.316 135.874 680.795 133.442 678.66 130.239C680.499 127.392 683.168 124.96 686.668 122.943L687.38 123.833C687.261 124.426 687.202 125.286 687.202 126.413C687.202 128.964 688.087 131.233 689.858 133.22C691.628 135.207 693.635 136.2 695.878 136.2C698.653 136.2 700.926 135.029 702.696 132.686C704.467 130.343 705.352 127.392 705.352 123.833C705.352 116.478 700.993 109.923 692.273 104.17L684.71 116.092C681.685 120.956 679.49 124.218 678.126 125.879L675.368 123.655C681.418 114.698 687.439 103.784 693.43 90.912L695.565 91.09ZM726.706 124.189C720.359 134.628 712.352 140.293 702.683 141.183L702.149 139.492C706.42 138.484 710.053 136.808 713.049 134.465C716.044 132.122 719.707 127.985 724.037 122.053ZM766.388 123.922C759.686 134.658 752.598 140.026 745.124 140.026C741.565 140.026 739.34 139.186 738.451 137.506C737.561 135.826 737.116 133.13 737.116 129.416L737.116 108.019C733.142 114.729 729.257 120.594 725.46 125.612L722.466 123.527C724.669 120.271 726.545 117.43 728.093 115.003C729.642 112.576 731.533 109.394 733.766 105.458C735.999 101.522 737.116 99.317 737.116 98.844L737.116 62.441L746.013 53.721L746.013 87.495L759.679 66.065L763.185 68.669L746.013 95.718L746.013 123.097C746.013 127.259 746.191 130.038 746.547 131.435C746.903 132.832 747.882 133.531 749.483 133.531C753.517 133.531 758.321 129.557 763.897 121.608ZM853.939 124.189C846.999 134.747 840 140.026 832.941 140.026C830.924 140.026 829.367 139.359 828.27 138.024C827.173 136.69 826.624 133.472 826.624 128.371L826.624 107.64C826.624 105.445 825.764 104.348 824.044 104.348C823.035 104.348 821.968 104.748 820.841 105.549C819.714 106.349 818.512 107.551 817.237 109.152C815.962 110.754 814.257 113.378 812.121 117.026C809.986 120.674 808.918 122.765 808.918 123.299L808.918 137.357L800.021 141.717L800.021 109.241C800.021 106.572 799.101 105.237 797.263 105.237C795.72 105.237 794.03 106.068 792.191 107.729C790.352 109.389 788.246 112.266 785.874 116.359C783.501 120.452 782.315 122.765 782.315 123.299L782.315 137.357L773.417 141.717L773.417 112.177C771.579 116.863 768.909 121.431 765.41 125.879L762.652 123.655C767.871 116.596 771.46 109.004 773.417 100.878L782.315 96.696L782.315 115.113C789.077 103.547 795.453 97.763 801.444 97.763C803.936 97.763 805.804 98.742 807.05 100.7C808.295 102.657 808.918 107.462 808.918 115.113C812.655 108.648 815.962 104.14 818.839 101.589C821.716 99.039 824.726 97.763 827.87 97.763C832.971 97.763 835.521 101.233 835.521 108.173L835.521 124.545C835.521 128.697 835.729 131.233 836.144 132.152C836.559 133.071 837.271 133.531 838.28 133.531C840.949 133.531 845.249 129.646 851.181 121.875ZM916.577 124.189C909.815 134.747 903.201 140.026 896.736 140.026C894.304 140.026 892.554 139.374 891.486 138.069C890.418 136.764 889.855 134.035 889.796 129.883C886.237 134.272 883.226 137.134 880.765 138.469C878.303 139.804 875.5 140.471 872.357 140.471C867.789 140.471 864.156 138.899 861.457 135.755C858.758 132.612 857.409 128.4 857.409 123.121L857.409 119.295C856.757 120.126 855.244 122.261 852.871 125.701L849.935 123.655C855.155 115.588 860.657 109.256 866.44 104.659C872.223 100.062 877.28 97.763 881.61 97.763C884.694 97.763 887.749 98.683 890.774 100.522L898.604 96.518L898.604 126.769C898.604 129.972 898.752 131.9 899.049 132.552C899.345 133.205 900.146 133.531 901.451 133.531C902.578 133.531 904.269 132.523 906.523 130.506C908.777 128.489 911.238 125.612 913.908 121.875ZM889.618 123.121L889.618 105.237C887.236 102.805 884.377 101.589 881.043 101.589C877.469 101.589 874.253 103.25 871.395 106.572C868.536 109.894 867.107 114.016 867.107 118.939C867.107 123.21 868.119 126.517 870.144 128.86C872.169 131.203 874.938 132.374 878.451 132.374C881.191 132.374 883.737 131.025 886.089 128.326C888.442 125.627 889.618 123.892 889.618 123.121ZM933.571 95.272C938.197 97.645 941.905 101.115 944.693 105.682C947.48 110.249 948.874 114.846 948.874 119.473C948.874 124.989 947.258 129.794 944.025 133.887C940.793 137.98 936.655 140.026 931.613 140.026C929.122 140.026 926.423 139.196 923.517 137.535C920.61 135.874 918.089 133.442 915.954 130.239C917.793 127.392 920.462 124.96 923.962 122.943L924.673 123.833C924.555 124.426 924.496 125.286 924.496 126.413C924.496 128.964 925.381 131.233 927.152 133.22C928.922 135.207 930.929 136.2 933.172 136.2C935.947 136.2 938.219 135.029 939.99 132.686C941.761 130.343 942.646 127.392 942.646 123.833C942.646 116.478 938.286 109.923 929.567 104.17L922.004 116.092C918.979 120.956 916.784 124.218 915.42 125.879L912.662 123.655C918.712 114.698 924.733 103.784 930.724 90.912L932.859 91.09ZM964 124.189C957.653 134.628 949.645 140.293 939.977 141.183L939.443 139.492C943.714 138.484 947.347 136.808 950.343 134.465C953.338 132.122 957.001 127.985 961.331 122.053Z" fill="url(#mc-ink)"/>
+  <g fill="none" stroke="#dab68b" stroke-width="1.15" stroke-linecap="round" opacity="0.68">
+    <path d="M95 207C264 189 553 219 863 197C904 194 933 184 936 173"/>
+    <path d="M65 204C35 198 23 211 48 214C75 217 88 208 82 201" opacity="0.6"/>
+  </g>
+  <g fill="#e4c395">
+    <path d="M17 82C19 93 22 97 28 100C22 103 19 107 17 118C15 107 12 103 6 100C12 97 15 93 17 82Z" opacity="0.85"/>
+    <path d="M982 96C983 104 985 107 990 109C985 111 983 114 982 122C981 114 979 111 974 109C979 107 981 104 982 96Z" opacity="0.72"/>
+    <path d="M733 4C734 10 736 12 740 14C736 16 734 18 733 24C732 18 730 16 726 14C730 12 732 10 733 4Z" opacity="0.62"/>
+  </g>
+</svg></div>
+      <p class="greeting-copy">愿你的冬天，有光，有温柔。</p>
+      <div class="greeting-rule" aria-hidden="true"></div>
+      <p class="gift-prompt">三份小小的惊喜，藏在树下的礼盒里。</p>
+      <div class="actions">
+        <button class="action replay" id="replay" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 7a6.5 6.5 0 1 1-.1 5M4 3v4h4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>重新生长</button>
+        <button class="action quiet snow" id="snow" type="button" aria-pressed="true"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v16M3.1 6l13.8 8M3.1 14l13.8-8M7.5 3.7 10 6l2.5-2.3M7.5 16.3 10 14l2.5 2.3M3.4 8.8l3.3-.9-.5-3.3M16.6 11.2l-3.3.9.5 3.3M3.4 11.2l3.3.9-.5 3.3M16.6 8.8l-3.3-.9.5-3.3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="snow-label">飘雪已开启</span></button>
+        <button class="action quiet audio" id="audio-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 4-4 3H3v6h3l4 3V4Z" stroke="currentColor" stroke-linejoin="round"/><path class="sound-wave" d="M13 7a4 4 0 0 1 0 6M15.5 4.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-linecap="round"/></svg><span id="audio-label">开启铃音</span></button>
+      </div>
+      <div class="growth-status" id="growth-status"><i class="status-dot" aria-hidden="true"></i><span id="status-text" role="status" aria-live="polite">一棵小树，正在为你生长</span></div>
+    </aside>
+    <div class="side-note" lang="en">For you,<br>with love.</div>
+    <button class="wish-target" id="wish" type="button" aria-label="许一个愿，让圣诞树洒落星光"></button>
+    <button class="gift-target" id="gift-left" type="button" aria-label="打开左侧礼盒，领取姜饼小人" disabled></button>
+    <button class="gift-target" id="gift-target" type="button" aria-label="打开中间大礼盒，领取圣诞袜" disabled><span class="gift-hint" aria-hidden="true">点我拆礼物</span></button>
+    <button class="gift-target" id="gift-right" type="button" aria-label="打开右侧礼盒，领取糖果手杖" disabled></button>
+    <div class="tree-caption" id="tree-caption"><p>愿所有美好，如期而至</p><span>三个礼盒，藏着三份圣诞惊喜</span></div>
+    <div class="wish-note" id="wish-note" role="status" aria-live="polite"></div>
+    <footer class="footer intro"><span>WITH LOVE, THIS CHRISTMAS</span><span class="date">12<span class="line"></span>25</span></footer>
+    <noscript><p class="fallback">请在浏览器中开启 JavaScript，<br>让这棵圣诞树为你生长。</p></noscript>
+  </main>
+  <script>
+  'use strict';
+/* Cached six-armed ice crystals, drifting through three depths. All coordinates are CSS pixels. */
+window.ChristmasSnow = (function () {
+  'use strict';
+
+  var width = 1, height = 1, mobile = false, clock = 0, flakes = [], sprites = null;
+  var seed = 25122026;
+  function random() {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  }
+
+  function sprite(kind) {
+    var canvas = document.createElement('canvas');
+    canvas.width = canvas.height = 96;
+    var pen = canvas.getContext('2d');
+    var center = 48;
+    if (kind === 'powder') {
+      var haze = pen.createRadialGradient(center, center, 0, center, center, 36);
+      haze.addColorStop(0, 'rgba(255,249,245,0.97)');
+      haze.addColorStop(0.25, 'rgba(255,249,245,0.88)');
+      haze.addColorStop(0.6, 'rgba(249,244,243,0.34)');
+      haze.addColorStop(1, 'rgba(249,244,243,0)');
+      pen.fillStyle = haze;
+      pen.fillRect(0, 0, 96, 96);
+      return canvas;
+    }
+
+    var radius = 37;
+    pen.translate(center, center);
+    pen.strokeStyle = 'rgba(255,250,246,0.96)';
+    pen.lineWidth = kind === 1 ? 1.65 : 1.9;
+    pen.lineCap = 'round';
+    pen.lineJoin = 'round';
+    pen.beginPath();
+    for (var arm = 0; arm < 6; arm++) {
+      pen.save();
+      pen.rotate(arm * Math.PI / 3);
+      pen.moveTo(0, 0);
+      pen.lineTo(0, -radius);
+      var junctions = kind === 1 ? [0.35, 0.63] : kind === 2 ? [0.30, 0.50, 0.73] : [0.36, 0.69];
+      for (var branch = 0; branch < junctions.length; branch++) {
+        var along = junctions[branch] * radius;
+        var length = (kind === 1 ? 0.19 : 0.17) * radius;
+        pen.moveTo(0, -along);
+        pen.lineTo(-length * 0.76, -along - length);
+        pen.moveTo(0, -along);
+        pen.lineTo(length * 0.76, -along - length);
+      }
+      if (kind === 0) {
+        pen.moveTo(0, -radius * 0.5);
+        pen.lineTo(-radius * 0.17, -radius * 0.25);
+        pen.lineTo(0, -radius * 0.11);
+      }
+      pen.restore();
+    }
+    pen.stroke();
+    pen.beginPath();
+    for (var corner = 0; corner < 6; corner++) {
+      var angle = corner * Math.PI / 3 - Math.PI / 2;
+      var px = Math.cos(angle) * 5.4, py = Math.sin(angle) * 5.4;
+      if (corner === 0) pen.moveTo(px, py); else pen.lineTo(px, py);
+    }
+    pen.closePath(); pen.stroke();
+    return canvas;
+  }
+
+  function makeFlake() {
+    var layer = random(), depth, size, opacity, image;
+    if (layer < 0.49) {
+      depth = 0.12 + random() * 0.28;
+      size = 1.5 + random() * 2.2;
+      opacity = 0.27 + random() * 0.25;
+      image = 3;
+    } else if (layer < 0.82) {
+      depth = 0.4 + random() * 0.31;
+      size = 4.8 + random() * 4.0;
+      opacity = 0.27 + random() * 0.26;
+      image = Math.floor(random() * 3);
+    } else {
+      depth = 0.75 + random() * 0.25;
+      size = 10.5 + random() * 11.5;
+      opacity = 0.33 + random() * 0.30;
+      image = Math.floor(random() * 3);
+    }
+    return {
+      x: random(), y: random(), depth: depth, size: size, opacity: opacity, image: image,
+      speed: 10 + depth * depth * 42 + random() * 8,
+      phase: random() * Math.PI * 2,
+      frequency: 0.27 + random() * 0.23,
+      amplitude: 3 + depth * 14,
+      rotation: random() * Math.PI * 2,
+      spin: (random() < 0.5 ? -1 : 1) * (0.05 + random() * 0.23)
+    };
+  }
+
+  function resize(nextWidth, nextHeight, isMobile) {
+    width = Math.max(1, Number(nextWidth) || 1);
+    height = Math.max(1, Number(nextHeight) || 1);
+    mobile = Boolean(isMobile);
+    if (!sprites) sprites = [sprite(0), sprite(1), sprite(2), sprite('powder')];
+    // Density stays rich on tall phones while remaining economical on smaller screens.
+    var desired = mobile ? Math.max(138, Math.min(178, Math.round(width * height / 2000)))
+      : Math.max(235, Math.min(285, Math.round(width * height / 4800)));
+    while (flakes.length < desired) flakes.push(makeFlake());
+    if (flakes.length > desired) flakes.length = desired;
+  }
+
+  function draw(ctx, timeSeconds, dtSeconds, options) {
+    options = options || {};
+    if (options.enabled === false || !ctx || !sprites) return;
+    var reduced = Boolean(options.reduced);
+    var dt = reduced ? 0 : Math.max(0, Math.min(0.06, Number(dtSeconds) || 0));
+    clock += dt;
+    var wind = Math.sin(clock * 0.17) * 5 + Math.sin(clock * 0.049 + 1.2) * 3;
+    ctx.save();
+    ctx.imageSmoothingEnabled = true;
+    for (var i = 0; i < flakes.length; i++) {
+      var flake = flakes[i];
+      flake.y += flake.speed * dt / height;
+      flake.x += wind * flake.depth * dt / width;
+      flake.rotation += flake.spin * dt;
+      if (flake.y * height > height + flake.size) { flake.y = -flake.size / height; flake.x = random(); }
+      if (flake.x * width < -28) flake.x = 1 + 25 / width;
+      if (flake.x * width > width + 28) flake.x = -25 / width;
+      var x = flake.x * width + Math.sin(clock * flake.frequency + flake.phase) * flake.amplitude;
+      var y = flake.y * height;
+      var size = flake.size, half = size * 0.5;
+      ctx.globalAlpha = flake.opacity;
+      if (flake.image === 3) {
+        ctx.drawImage(sprites[3], x - half, y - half, size, size);
+      } else {
+        ctx.save();
+        ctx.translate(x, y); ctx.rotate(flake.rotation);
+        ctx.drawImage(sprites[flake.image], -half, -half, size, size);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+
+  return Object.freeze({ resize: resize, draw: draw });
+})();
+
+/* Offline music-box bells. The Jingle Bells melody is in the public domain. */
+window.ChristmasAudio = (() => {
+  'use strict';
+
+  const AudioEngine = window.AudioContext || window.webkitAudioContext;
+  let available = Boolean(AudioEngine), enabled = true, unlocked = false;
+  let context = null, master = null, music = null, effects = null;
+  let timer = null, starting = null, eventIndex = 0, cycleStart = 0, lastChime = -10;
+  const voices = new Set();
+  const beat = 60 / 124;
+  const pitch = { C3: 130.813, F3: 174.614, G3: 195.998, C4: 261.626,
+    G4: 391.995, C5: 523.251, D5: 587.330, E5: 659.255, F5: 698.456,
+    G5: 783.991, A5: 880.000, C6: 1046.502, E6: 1318.510, G6: 1567.982 };
+  const melody = [
+    ['E5',1],['E5',1],['E5',2], ['E5',1],['E5',1],['E5',2],
+    ['E5',1],['G5',1],['C5',1],['D5',1], ['E5',4],
+    ['F5',1],['F5',1],['F5',1],['F5',1], ['F5',1],['E5',1],['E5',1],['E5',1],
+    ['E5',1],['D5',1],['D5',1],['E5',1], ['D5',2],['G5',2],
+    ['E5',1],['E5',1],['E5',2], ['E5',1],['E5',1],['E5',2],
+    ['E5',1],['G5',1],['C5',1],['D5',1], ['E5',4],
+    ['F5',1],['F5',1],['F5',1],['F5',1], ['F5',1],['E5',1],['E5',1],['E5',1],
+    ['G5',1],['G5',1],['F5',1],['D5',1], ['C5',4]
+  ];
+  const events = [];
+  let position = 0;
+  melody.forEach(([note, length], index) => {
+    events.push({ at: position * beat, hz: pitch[note], length: Math.min(1.8, length * beat + .65), volume: .19,
+      pan: Math.sin(index * 1.7) * .18 });
+    position += length;
+  });
+  // Sparse low notes make the bells sound like a tiny music box rather than a beep.
+  ['C3','C3','C3','C3','F3','C3','G3','G3','C3','C3','C3','C3','F3','C3','G3','C3'].forEach((note, bar) => {
+    events.push({ at: bar * 4 * beat, hz: pitch[note] * 2, length: 1.4, volume: .075, pan: -.16 });
+  });
+  events.sort((a, b) => a.at - b.at);
+  const cycleLength = position * beat + 2.2;
+
+  function state() {
+    return { enabled, playing: Boolean(enabled && timer !== null && context && context.state === 'running' && !document.hidden),
+      available, unlocked, contextState: context ? context.state : 'uninitialized' };
+  }
+
+  function announce() {
+    window.dispatchEvent(new CustomEvent('christmas:audio-state', { detail: state() }));
+  }
+
+  function createContext() {
+    if (context || !available) return;
+    context = new AudioEngine();
+    master = context.createGain(); master.gain.value = .55;
+    music = context.createGain(); music.gain.value = .75;
+    effects = context.createGain(); effects.gain.value = .9;
+    music.connect(master); effects.connect(master); master.connect(context.destination);
+    context.addEventListener('statechange', announce);
+  }
+
+  function bell(hz, when, length, volume, destination, pan = 0) {
+    if (!context || context.state !== 'running') return;
+    const gain = context.createGain();
+    const panner = typeof context.createStereoPanner === 'function' ? context.createStereoPanner() : null;
+    if (panner) { panner.pan.value = pan; gain.connect(panner); panner.connect(destination); }
+    else gain.connect(destination);
+    const time = Math.max(when, context.currentTime + .002);
+    gain.gain.setValueAtTime(.0001, time);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.001, volume), time + .009);
+    gain.gain.exponentialRampToValueAtTime(Math.max(.001, volume * .23), time + Math.min(.23, length * .2));
+    gain.gain.exponentialRampToValueAtTime(.0001, time + length);
+    const voice = { oscillators: [], gain, panner };
+    voices.add(voice);
+    const partials = [[1, 1], [2.003, .16], [3.997, .028]];
+    let remaining = partials.length;
+    for (const [ratio, amplitude] of partials) {
+      const oscillator = context.createOscillator(), partialGain = context.createGain();
+      oscillator.type = 'sine'; oscillator.frequency.value = hz * ratio;
+      partialGain.gain.value = amplitude;
+      oscillator.connect(partialGain); partialGain.connect(gain);
+      oscillator.onended = () => {
+        oscillator.disconnect(); partialGain.disconnect();
+        if (--remaining === 0) { gain.disconnect(); if (panner) panner.disconnect(); voices.delete(voice); }
+      };
+      oscillator.start(time); oscillator.stop(time + length + .04);
+      voice.oscillators.push(oscillator);
+    }
+  }
+
+  function stopVoices() {
+    if (!context) return;
+    const now = context.currentTime;
+    for (const voice of voices) {
+      voice.gain.gain.cancelScheduledValues(now);
+      voice.gain.gain.setTargetAtTime(.0001, now, .015);
+      for (const oscillator of voice.oscillators) {
+        try { oscillator.stop(now + .06); } catch (_) { /* A completed voice is already silent. */ }
+      }
+    }
+    voices.clear();
+  }
+
+  function stop() {
+    if (timer !== null) clearInterval(timer);
+    timer = null;
+    stopVoices();
+    announce();
+  }
+
+  function schedule() {
+    if (!enabled || !context || context.state !== 'running' || document.hidden) return;
+    const horizon = context.currentTime + .19;
+    while (cycleStart + events[eventIndex].at < horizon) {
+      const event = events[eventIndex];
+      const when = cycleStart + event.at;
+      if (when >= context.currentTime - .06) bell(event.hz, when, event.length, event.volume, music, event.pan);
+      if (++eventIndex === events.length) { eventIndex = 0; cycleStart += cycleLength; }
+    }
+  }
+
+  function begin() {
+    if (timer !== null || !enabled || document.hidden || !context || context.state !== 'running') return;
+    cycleStart = context.currentTime + .08; eventIndex = 0;
+    timer = setInterval(schedule, 80); schedule(); announce();
+  }
+
+  async function unlock() {
+    if (!enabled || !available || document.hidden) return state();
+    // Only a real initial gesture may construct an audio engine. An unlocked one may resume.
+    if (!unlocked && navigator.userActivation && !navigator.userActivation.isActive) return state();
+    if (starting) return starting;
+    starting = (async () => {
+      try {
+        createContext();
+        if (!context) return state();
+        if (context.state === 'suspended' || context.state === 'interrupted') await context.resume();
+        if (context.state === 'running') unlocked = true;
+        if (enabled && !document.hidden) begin();
+      } catch (_) {
+        // A denied autoplay request leaves the button available for the next explicit gesture.
+        if (!context || context.state === 'closed') available = false;
+      } finally { announce(); }
+      return state();
+    })();
+    const pending = starting;
+    try { return await pending; } finally { if (starting === pending) starting = null; }
+  }
+
+  async function toggle() {
+    // The initial "enable bells" button should start sound even though music is enabled by default.
+    if (enabled && unlocked) { enabled = false; stop(); return state(); }
+    enabled = true; announce();
+    return unlock();
+  }
+
+  function chime(kind = 'wish') {
+    if (!enabled || !unlocked || !context || context.state !== 'running' || document.hidden) return;
+    if (context.currentTime - lastChime < .15 || voices.size > 24) return;
+    lastChime = context.currentTime;
+    const phrase = kind === 'gift' ? ['C5', 'E5', 'G5', 'C6', 'E6', 'G6'] : ['E5', 'G5', 'C6'];
+    const spacing = kind === 'gift' ? .105 : .12, now = context.currentTime + .015;
+    phrase.forEach((note, index) => bell(pitch[note], now + index * spacing,
+      kind === 'gift' ? 1.7 : 1.15, kind === 'gift' ? .18 : .11, effects, (index / phrase.length - .5) * .5));
+  }
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      // Stop the score and its voices. Keep the already-unlocked engine idle so
+      // returning to the page does not request a fresh autoplay permission.
+      stop();
+    } else if (enabled && unlocked) { void unlock(); }
+  });
+  window.addEventListener('pagehide', stop);
+
+  return Object.freeze({ unlock, toggle, chime, state });
+})();
+
+  /* Hand-painted canvas details. Coordinates use a bottom-centred local origin. */
+window.ChristmasAccents = (() => {
+  'use strict';
+
+  function path(ctx, commands, fill, stroke, width = 1) {
+    ctx.beginPath();
+    commands(ctx);
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = width; ctx.stroke(); }
+  }
+
+  function drawButterfly(ctx, x, y, size, time = 0, alpha = 1) {
+    if (alpha <= 0 || size <= 0) return;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(Math.sin(time * 0.8) * 0.075);
+    const unit = size / 120;
+    ctx.scale(unit * (0.84 + Math.sin(time * 2.5) * 0.16), unit);
+    ctx.globalAlpha *= Math.min(1, alpha);
+    for (const side of [-1, 1]) {
+      ctx.save();
+      ctx.scale(side, 1);
+      const upper = ctx.createLinearGradient(3, 0, 49, -43);
+      upper.addColorStop(0, '#ffe2da');
+      upper.addColorStop(0.3, '#efbdc7');
+      upper.addColorStop(1, 'rgba(209,125,164,0.68)');
+      path(ctx, p => {
+        p.moveTo(0, 2);
+        p.bezierCurveTo(14, -24, 36, -53, 51, -45);
+        p.bezierCurveTo(73, -29, 36, -2, 3, 5);
+        p.closePath();
+      }, upper, 'rgba(255,228,223,0.65)', 0.85);
+      const lower = ctx.createLinearGradient(1, 3, 36, 35);
+      lower.addColorStop(0, '#fff1db');
+      lower.addColorStop(1, 'rgba(238,170,190,0.84)');
+      path(ctx, p => {
+        p.moveTo(2, 5);
+        p.bezierCurveTo(32, -1, 50, 15, 39, 29);
+        p.bezierCurveTo(22, 46, 7, 23, 2, 5);
+        p.closePath();
+      }, lower, 'rgba(255,232,221,0.5)', 0.7);
+      path(ctx, p => {
+        p.moveTo(3, 3); p.bezierCurveTo(19, -10, 42, -23, 48, -41);
+        p.moveTo(6, 1); p.bezierCurveTo(25, -12, 45, -14, 55, -30);
+        p.moveTo(4, 7); p.bezierCurveTo(17, 11, 31, 20, 34, 28);
+      }, null, 'rgba(255,242,224,0.46)', 0.72);
+      for (const [px, py, r] of [[48, -36, 1.4], [52, -30, 0.8], [46, -21, 0.8], [36, 23, 0.9]]) {
+        path(ctx, p => p.arc(px, py, r, 0, Math.PI * 2), 'rgba(255,237,215,0.75)');
+      }
+      ctx.restore();
+    }
+    path(ctx, p => {
+      p.moveTo(0, -2); p.bezierCurveTo(-2, 2, -2, 10, 0, 15);
+      p.bezierCurveTo(2, 10, 2, 2, 0, -2);
+    }, '#f4dfc8');
+    path(ctx, p => {
+      p.moveTo(-0.6, 0); p.quadraticCurveTo(-3, -7, -6, -8);
+      p.moveTo(0.6, 0); p.quadraticCurveTo(3, -7, 6, -8);
+    }, null, 'rgba(248,224,203,0.8)', 0.65);
+    ctx.restore();
+  }
+
+  function gift(ctx, x, y, width, height, color, lidColor, ribbon, angle) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    const depth = width * 0.14;
+    path(ctx, p => {
+      p.moveTo(-width / 2, -height); p.lineTo(width / 2, -height);
+      p.lineTo(width / 2, 0); p.lineTo(-width / 2, 0); p.closePath();
+    }, color, 'rgba(241,198,199,0.16)', 0.8);
+    path(ctx, p => {
+      p.moveTo(width / 2, 0); p.lineTo(width / 2 + depth, -depth);
+      p.lineTo(width / 2 + depth, -height - depth);
+      p.lineTo(width / 2, -height); p.closePath();
+    }, '#503044');
+    path(ctx, p => {
+      p.moveTo(-width / 2 - 3, -height + 5); p.lineTo(width / 2 + 3, -height + 5);
+      p.lineTo(width / 2 + depth + 3, -height - depth + 4);
+      p.lineTo(-width / 2 + depth - 3, -height - depth + 4); p.closePath();
+    }, lidColor);
+    path(ctx, p => {
+      p.moveTo(-width / 2 - 3, -height + 5); p.lineTo(width / 2 + 3, -height + 5);
+      p.lineTo(width / 2 + 3, -height + 15); p.lineTo(-width / 2 - 3, -height + 15); p.closePath();
+    }, lidColor, 'rgba(238,201,184,0.18)', 0.6);
+    ctx.fillStyle = ribbon;
+    ctx.fillRect(-3, -height + 5, 6, height - 5);
+    ctx.fillRect(-width / 2, -height * 0.46, width, 4);
+    path(ctx, p => {
+      p.moveTo(-3, -height + 5); p.lineTo(depth - 3, -height - depth + 4);
+      p.lineTo(depth + 3, -height - depth + 4); p.lineTo(3, -height + 5); p.closePath();
+    }, ribbon);
+    path(ctx, p => {
+      p.moveTo(0, -height + 2);
+      p.bezierCurveTo(-42, -height - 37, -33, -height - 59, 0, -height + 2);
+      p.bezierCurveTo(34, -height - 59, 47, -height - 39, 0, -height + 2);
+      p.moveTo(0, -height + 2); p.quadraticCurveTo(-8, -height + 13, -15, -height + 18);
+      p.moveTo(0, -height + 2); p.quadraticCurveTo(9, -height + 13, 14, -height + 14);
+    }, null, ribbon, 2.2);
+    path(ctx, p => p.ellipse(0, -height + 2, 4, 2.6, 0, 0, Math.PI * 2), ribbon);
+    ctx.restore();
+  }
+
+  function drawGifts(ctx, x, y, scale = 1, alpha = 1, positions = [-280, -130, 285]) {
+    if (alpha <= 0 || scale <= 0) return;
+    ctx.save();
+    ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.globalAlpha *= Math.min(1, alpha);
+    gift(ctx, positions[0], -8, 58, 57, '#814258', '#a76179', '#d0b27e', -0.06);
+    gift(ctx, positions[1], 0, 80, 76, '#92516b', '#b06b83', '#d9bf8f', 0.035);
+    gift(ctx, positions[2], 6, 48, 46, '#66394d', '#8e546d', '#c8a875', -0.025);
+    ctx.restore();
+  }
+
+  function cat(ctx, x, y, size, light) {
+    ctx.save(); ctx.translate(x, y); ctx.scale(size, size);
+    const fur = ctx.createLinearGradient(-32, -130, 32, 0);
+    fur.addColorStop(0, light ? '#e9d2c9' : '#443442');
+    fur.addColorStop(1, light ? '#b998a2' : '#2b2432');
+    const outline = light ? 'rgba(244,218,211,0.65)' : 'rgba(164,126,150,0.65)';
+    path(ctx, p => {
+      p.moveTo(20, -24); p.bezierCurveTo(57, -44, 60, -16, 35, -6);
+      p.bezierCurveTo(18, 2, 18, -7, 17, -10);
+    }, null, light ? '#c5a5ad' : '#4b3748', 10);
+    path(ctx, p => {
+      p.moveTo(-21, -89); p.bezierCurveTo(-36, -68, -43, -28, -33, -9);
+      p.bezierCurveTo(-29, 6, 25, 7, 31, -8);
+      p.bezierCurveTo(40, -31, 26, -68, 20, -89); p.closePath();
+    }, fur, outline, 1.6);
+    path(ctx, p => {
+      p.moveTo(-32, -107); p.lineTo(-34, -151); p.lineTo(-10, -133);
+      p.quadraticCurveTo(0, -137, 12, -132); p.lineTo(33, -150);
+      p.lineTo(31, -107); p.bezierCurveTo(30, -79, -30, -79, -32, -107); p.closePath();
+    }, fur, outline, 1.5);
+    path(ctx, p => {
+      p.moveTo(-28, -139); p.lineTo(-26, -119); p.lineTo(-16, -129); p.closePath();
+      p.moveTo(27, -139); p.lineTo(16, -129); p.lineTo(26, -119); p.closePath();
+    }, light ? '#c38e9f' : '#a16983');
+    ctx.fillStyle = light ? '#62434e' : '#d4b998';
+    for (const eyeX of [-12, 12]) {
+      ctx.beginPath(); ctx.ellipse(eyeX, -108, 2.3, 4.6, eyeX < 0 ? 0.08 : -0.08, 0, Math.PI * 2); ctx.fill();
+    }
+    path(ctx, p => {
+      p.moveTo(-3, -101); p.quadraticCurveTo(0, -103, 3, -101);
+      p.quadraticCurveTo(0, -96, -3, -101);
+    }, light ? '#b4748a' : '#ca9caa');
+    path(ctx, p => {
+      p.moveTo(0, -98); p.quadraticCurveTo(-2, -94, -5, -97);
+      p.moveTo(0, -98); p.quadraticCurveTo(2, -94, 5, -97);
+    }, null, light ? '#9b6c7d' : '#9f778a', 0.75);
+    for (const side of [-1, 1]) {
+      path(ctx, p => p.ellipse(side * 20, -100, 5.5, 2.8, side * 0.1, 0, Math.PI * 2), light ? 'rgba(188,116,144,0.32)' : 'rgba(189,113,143,0.23)');
+      path(ctx, p => {
+        p.moveTo(side * 19, -99); p.lineTo(side * 33, -102);
+        p.moveTo(side * 19, -96); p.lineTo(side * 32, -95);
+      }, null, light ? 'rgba(101,66,83,0.38)' : 'rgba(205,164,179,0.35)', 0.6);
+    }
+    const scarf = ctx.createLinearGradient(-32, -90, 28, -70);
+    scarf.addColorStop(0, '#c07a91'); scarf.addColorStop(0.5, '#a65b77'); scarf.addColorStop(1, '#753e5c');
+    path(ctx, p => {
+      p.moveTo(-31, -89); p.quadraticCurveTo(0, -76, 31, -89);
+      p.quadraticCurveTo(36, -83, 30, -78); p.quadraticCurveTo(0, -65, -30, -78);
+      p.quadraticCurveTo(-36, -83, -31, -89); p.closePath();
+    }, scarf, 'rgba(225,164,183,0.4)', 0.8);
+    path(ctx, p => {
+      p.moveTo(14, -78); p.bezierCurveTo(11, -60, 15, -46, 24, -42);
+      p.lineTo(32, -47); p.bezierCurveTo(20, -54, 24, -68, 25, -81); p.closePath();
+    }, scarf);
+    path(ctx, p => {
+      p.moveTo(25, -44); p.lineTo(25, -39);
+      p.moveTo(28, -45); p.lineTo(29, -41);
+    }, null, '#bd7b95', 1.2);
+    path(ctx, p => {
+      p.moveTo(-12, -23); p.quadraticCurveTo(-15, -9, -11, -5);
+      p.moveTo(9, -22); p.quadraticCurveTo(6, -10, 11, -5);
+    }, null, light ? 'rgba(139,94,115,0.4)' : 'rgba(143,102,127,0.35)', 1);
+    ctx.restore();
+  }
+
+  function drawCats(ctx, x, y, scale = 1, alpha = 1) {
+    if (alpha <= 0 || scale <= 0) return;
+    ctx.save(); ctx.translate(x, y); ctx.scale(scale, scale);
+    ctx.globalAlpha *= Math.min(1, alpha);
+    cat(ctx, -32, -8, 1, true);
+    cat(ctx, 32, 0, 0.89, false);
+    ctx.restore();
+  }
+
+  return Object.freeze({ drawButterfly, drawGifts, drawCats });
+})();
+
+  (() => {
+    const canvas = document.getElementById('scene');
+    const ctx = canvas.getContext('2d', { alpha: true });
+    const page = document.getElementById('page');
+    const statusText = document.getElementById('status-text');
+    const statusBox = document.getElementById('growth-status');
+    const caption = document.getElementById('tree-caption');
+    const wishNote = document.getElementById('wish-note');
+    const greeting = document.getElementById('greeting');
+    const giftPlacements = [
+      { element: document.getElementById('gift-left'), kind: 'gingerbread', x: -280, y: 794, width: 66, height: 106 },
+      { element: document.getElementById('gift-target'), kind: 'stocking', x: -130, y: 802, width: 90, height: 126 },
+      { element: document.getElementById('gift-right'), kind: 'candy', x: 285, y: 808, width: 56, height: 96 }
+    ];
+    const wishTarget = document.getElementById('wish');
+    const audioButton = document.getElementById('audio-toggle');
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    if (!ctx) { statusText.textContent = '浏览器暂不支持画布，请换一个现代浏览器打开'; return; }
+
+    const TAU = Math.PI * 2;
+    const GROWTH_SPEED = 2.45;
+    const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+    const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+    const smooth = x => { x = clamp(x); return x * x * (3 - 2 * x); };
+    const seeded = seed => () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let n = Math.imul(seed ^ seed >>> 15, 1 | seed); n = n + Math.imul(n ^ n >>> 7, 61 | n) ^ n; return ((n ^ n >>> 14) >>> 0) / 4294967296; };
+    let W = 0, H = 0, dpr = 1, originX = 0, groundY = 0, scale = 1, scaleX = 1, mobile = false;
+    let start = performance.now(), elapsed = 0, lastFrame = 0, animationId = 0;
+    let snowOn = true, reduced = motionQuery.matches, finished = false, pausedAt = 0;
+    let wishTimer = 0, wishCounter = 0, sparkleBoost = 0, modalOpen = false, fullBoughs = null;
+    let giftPositions = [-280, -130, 285];
+    const particles = [], stars = [], tiers = [], ornaments = [];
+    const rand = seeded(12252026);
+    const tierData = [
+      { top: 54, bottom: 180, width: 65 },
+      { top: 112, bottom: 276, width: 111 },
+      { top: 198, bottom: 380, width: 158 },
+      { top: 294, bottom: 489, width: 207 },
+      { top: 395, bottom: 602, width: 258 },
+      { top: 502, bottom: 719, width: 310 }
+    ];
+    for (let i = 0; i < 55; i++) stars.push({ x: rand(), y: rand(), r: .25 + rand() * 1.1, phase: rand() * TAU });
+    for (let i = 0; i < 32; i++) {
+      const v = .15 + rand() * .81;
+      ornaments.push({ x: (rand() - .5) * (50 + v * 470), y: 35 + v * 680, size: 2.4 + rand() * 3.8, phase: rand() * TAU });
+    }
+
+    function surface(width, height, ratio = 1.6) {
+      const c = document.createElement('canvas');
+      c.width = Math.ceil(width * ratio); c.height = Math.ceil(height * ratio);
+      const g = c.getContext('2d'); g.scale(ratio, ratio);
+      return { canvas: c, ctx: g, ratio };
+    }
+
+    function makeTier(data, index) {
+      const s = surface(700, 790);
+      const g = s.ctx, r = seeded(910 + index * 73);
+      const { top, bottom, width: w } = data, h = bottom - top;
+      g.translate(350, 0);
+      const body = g.createLinearGradient(0, top, 0, bottom + 25);
+      body.addColorStop(0, '#9f4b6c00'); body.addColorStop(.4, '#c575942c');
+      body.addColorStop(.78, '#d895b823'); body.addColorStop(1, '#eaaac925');
+      g.fillStyle = body;
+      g.beginPath(); g.moveTo(0, top);
+      g.bezierCurveTo(-w * .13, top + h * .72, -w * .57, bottom + 33, -w, bottom - 23);
+      g.bezierCurveTo(-w * .92, bottom + 19, -w * .65, bottom + 22, 0, bottom + 15);
+      g.bezierCurveTo(w * .65, bottom + 22, w * .92, bottom + 19, w, bottom - 23);
+      g.bezierCurveTo(w * .57, bottom + 33, w * .13, top + h * .72, 0, top);
+      g.fill();
+
+      const palette = [
+        ['#8f3d6240', '#a44e7870', '#a7577f20'],
+        ['#b8658a08', '#df91b397', '#eeaecb50'],
+        ['#edbad000', '#f2bfd4b0', '#f8d8e55e'],
+        ['#e3a1bf00', '#ce739d8c', '#f0aacb33'],
+        ['#fbe6ee00', '#fff0f9ad', '#ffe0f03b']
+      ];
+      const gradients = palette.map(colors => {
+        const grad = g.createLinearGradient(0, top, 0, bottom + 20);
+        grad.addColorStop(0, colors[0]); grad.addColorStop(.74, colors[1]); grad.addColorStop(1, colors[2]);
+        return grad;
+      });
+      g.lineCap = 'round';
+      // Each tier is woven from curved strands; the curled outer ends form its boughs.
+      for (let i = 0; i < 1350; i++) {
+        const u = (r() * 2 - 1), abs = Math.abs(u), side = Math.sign(u);
+        const x0 = u * (8 + w * .23) + (r() - .5) * 12;
+        const y0 = top - 11 + r() * h * .3;
+        const xEnd = u * w * (.94 + r() * .09);
+        const yEnd = bottom + (1 - abs) * 13 - Math.pow(abs, 3) * 12 + (r() - .5) * 40;
+        const light = r();
+        g.strokeStyle = gradients[light < .15 ? 0 : light < .53 ? 1 : light < .77 ? 2 : light < .96 ? 3 : 4];
+        g.lineWidth = .32 + r() * (light < .53 ? 1.35 : .65);
+        g.globalAlpha = .42 + r() * .52;
+        g.beginPath(); g.moveTo(x0, y0);
+        g.bezierCurveTo(x0 + side * abs * w * .025, y0 + h * (.48 + r() * .12), xEnd * (.76 + r() * .12), yEnd + 6 + abs * 12, xEnd, yEnd);
+        g.stroke();
+      }
+      // Thin loose filaments soften the silhouette without a hard triangular outline.
+      for (let i = 0; i < 70; i++) {
+        const side = i % 2 ? 1 : -1, u = .68 + r() * .34;
+        const end = side * w * u;
+        g.globalAlpha = .08 + r() * .2; g.lineWidth = .45 + r() * .65;
+        g.strokeStyle = '#f2bfd8'; g.beginPath();
+        g.moveTo(side * (8 + r() * 14), top + r() * 18);
+        g.bezierCurveTo(side * w * .3, bottom + 12, end * .68, bottom + 45, end + side * 12, bottom - u * 30 - 6);
+        g.stroke();
+      }
+      g.globalAlpha = 1;
+      return s.canvas;
+    }
+
+    function resize() {
+      W = page.clientWidth; H = page.clientHeight;
+      mobile = W <= 700 || (W <= 1050 && H > W);
+      dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.5 : 2);
+      const pixelWidth = Math.round(W * dpr), pixelHeight = Math.round(H * dpr);
+      if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) { canvas.width = pixelWidth; canvas.height = pixelHeight; }
+      if (mobile) {
+        const rootStyle = getComputedStyle(document.documentElement);
+        const safeBottom = parseFloat(rootStyle.getPropertyValue('--safe-bottom')) || 0;
+        const safeTop = parseFloat(rootStyle.getPropertyValue('--safe-top')) || 0;
+        const headingBottom = safeTop + 22 + Math.min(W - 28, 560) * .22;
+        originX = W * .5; groundY = H - safeBottom - 152;
+        const maxWidthScale = (W - 16) / 650;
+        scale = Math.max(.16, Math.min((groundY - headingBottom) / 780, maxWidthScale / .86));
+        scaleX = Math.min(maxWidthScale, scale);
+      } else {
+        originX = W * .43; groundY = H * .86;
+        scale = Math.max(.16, Math.min(H * .8 / 790, W * .48 / 690));
+        scaleX = scale;
+      }
+      const treeTop = groundY - 780 * scale;
+      Object.assign(wishTarget.style, { left: `${originX - 350 * scaleX}px`, top: `${treeTop - 15 * scale}px`, width: `${700 * scaleX}px`, height: `${820 * scale}px` });
+      // Keep each box a separate 44px touch target, including in a short WeChat viewport.
+      giftPlacements[0].x = -130 - Math.max(150, 48 / scaleX);
+      giftPositions = giftPlacements.map(gift => gift.x);
+      giftPlacements.forEach(gift => {
+        const width = Math.max(44, gift.width * scaleX), height = Math.max(44, gift.height * scale);
+        Object.assign(gift.element.style, { left: `${originX + gift.x * scaleX - width / 2}px`, top: `${treeTop + gift.y * scale - height + 3 * scale}px`, width: `${width}px`, height: `${height}px` });
+      });
+      if (window.ChristmasSnow) window.ChristmasSnow.resize(W, H, mobile);
+      if (reduced) render(performance.now());
+    }
+
+    function diamond(x, y, radius, alpha, time = 0) {
+      if (alpha <= 0) return;
+      ctx.save(); ctx.globalAlpha = alpha;
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, radius * 4.5);
+      glow.addColorStop(0, '#ffdf9d50'); glow.addColorStop(1, '#ffbe7900');
+      ctx.fillStyle = glow; ctx.beginPath(); ctx.arc(x, y, radius * 4.5, 0, TAU); ctx.fill();
+      ctx.translate(x, y); ctx.rotate(Math.sin(time * .35) * .07);
+      ctx.fillStyle = '#ffdda2'; ctx.beginPath(); ctx.moveTo(0, -radius * 1.5);
+      ctx.quadraticCurveTo(radius * .24, -radius * .24, radius * .7, 0);
+      ctx.quadraticCurveTo(radius * .24, radius * .24, 0, radius * 1.5);
+      ctx.quadraticCurveTo(-radius * .24, radius * .24, -radius * .7, 0);
+      ctx.quadraticCurveTo(-radius * .24, -radius * .24, 0, -radius * 1.5); ctx.fill(); ctx.restore();
+    }
+
+    function atmosphere(time, dt) {
+      for (const s of stars) {
+        const a = (.23 + Math.sin(time * .55 + s.phase) * .13) * (mobile ? .75 : 1);
+        ctx.fillStyle = `rgba(235,204,218,${a})`; ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, TAU); ctx.fill();
+      }
+    }
+
+    function floor(time, amount) {
+      if (amount <= 0) return;
+      ctx.save(); ctx.globalAlpha = amount;
+      const floorGlow = ctx.createRadialGradient(0, 769, 0, 0, 769, 365);
+      floorGlow.addColorStop(0, '#e7a0c324'); floorGlow.addColorStop(.45, '#b869a00a'); floorGlow.addColorStop(1, '#be7a9d00');
+      ctx.save(); ctx.translate(0, 770); ctx.scale(1, .14); ctx.translate(0, -770);
+      ctx.fillStyle = floorGlow; ctx.fillRect(-430, 360, 860, 820); ctx.restore();
+      const r = seeded(66);
+      for (let i = 0; i < 180; i++) {
+        const x = (r() - .5) * 770, y = 763 + r() * 65;
+        const alpha = (.08 + r() * .24) * (1 - Math.abs(x) / 420);
+        ctx.fillStyle = `rgba(241,199,220,${alpha})`; ctx.beginPath();
+        ctx.ellipse(x, y, .6 + r() * 2.3, .3 + r() * .65, 0, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function trunk(t) {
+      const p = smooth((t - .2) / 6.7), bottom = 780, top = bottom - p * 721;
+      ctx.save();
+      const bark = ctx.createLinearGradient(-17, 0, 17, 0);
+      bark.addColorStop(0, '#5c344a'); bark.addColorStop(.42, '#ad788c'); bark.addColorStop(.66, '#c08c9f'); bark.addColorStop(1, '#553045');
+      ctx.fillStyle = bark; ctx.beginPath(); ctx.moveTo(-17, bottom); ctx.lineTo(-5, top);
+      ctx.quadraticCurveTo(0, top - 8, 5, top); ctx.lineTo(18, bottom); ctx.quadraticCurveTo(0, bottom + 8, -17, bottom); ctx.fill();
+      ctx.strokeStyle = '#d5a5b53b'; ctx.lineWidth = 1;
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(-12 + i * 6, 776); ctx.quadraticCurveTo(-9 + i * 4, 700, -3 + i * 1.4, Math.max(top, 665)); ctx.stroke(); }
+      if (p < 1) diamond(0, top - 2, 4, Math.sin(p * Math.PI) * .8, t);
+      ctx.restore();
+    }
+
+    function ribbon(t, front, time = t) {
+      const p = smooth((t - 5) / 4.3);
+      if (p <= 0) return;
+      const n = 600;
+      ctx.save(); ctx.lineCap = 'round';
+      for (let i = 0; i < n; i++) {
+        const v = i / n, v2 = (i + 1) / n;
+        if (1 - v > p) continue;
+        const angle = v * TAU * 4.7 + .3;
+        const z = Math.cos(angle);
+        if ((z > 0) !== front) continue;
+        const radius = 24 + v * 313;
+        const x = Math.sin(angle) * radius, y = 115 + v * 603;
+        const x2 = Math.sin(v2 * TAU * 4.7 + .3) * (24 + v2 * 313), y2 = 115 + v2 * 603;
+        ctx.globalAlpha = front ? .36 + z * .36 : .16;
+        ctx.strokeStyle = '#eac58b'; ctx.lineWidth = front ? 1.05 : .65;
+        ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2); ctx.stroke();
+        if (i % 4 === 0) {
+          const glitter = .32 + .28 * Math.sin(time * 1.3 + i * 1.7);
+          ctx.globalAlpha = front ? glitter : glitter * .22;
+          ctx.fillStyle = '#ffde9a'; ctx.beginPath(); ctx.arc(x, y + Math.sin(i * 12) * 3, i % 12 === 0 ? 1.2 : .65, 0, TAU); ctx.fill();
+        }
+      }
+      ctx.restore();
+      if (p < .99 && front) {
+        const v = 1 - p, a = v * TAU * 4.7 + .3;
+        diamond(Math.sin(a) * (24 + v * 313), 115 + v * 603, 4.5, .9, t);
+      }
+    }
+
+    function boughs(t, time = t) {
+      if (t >= 7.5 && fullBoughs) { ctx.drawImage(fullBoughs, -350, 0, 700, 790); return; }
+      for (let i = 5; i >= 0; i--) {
+        const delay = 1.3 + (5 - i) * .83;
+        const p = clamp((t - delay) / 1.95);
+        if (p <= 0) continue;
+        const g = ease(p), anchor = tierData[i].top + 34;
+        const sway = reduced ? 0 : Math.sin(time * .55 + i * .62) * .0016 * g;
+        ctx.save(); ctx.globalAlpha = smooth(p * 2);
+        ctx.translate(0, anchor); ctx.rotate(sway); ctx.scale(.04 + .96 * g, .035 + .965 * g); ctx.translate(0, -anchor);
+        ctx.drawImage(tiers[i], -350, 0, 700, 790);
+        ctx.restore();
+      }
+    }
+
+    function decorations(t, time = t) {
+      for (const o of ornaments) {
+        const local = clamp((t - 2 - (1 - o.y / 740) * 5.7) / 1.3);
+        if (local <= 0) continue;
+        const flicker = reduced ? .72 : .6 + .24 * Math.sin(time * 1.4 + o.phase);
+        diamond(o.x, o.y, o.size, smooth(local) * flicker, time + o.phase);
+      }
+      const accents = window.ChristmasAccents;
+      if (!accents) return;
+      const giftsAmount = smooth((t - 7) / 1.7);
+      if (giftsAmount > 0) {
+        accents.drawGifts(ctx, 0, 802, 1, giftsAmount, giftPositions);
+        accents.drawCats(ctx, 170, 802, .86, giftsAmount);
+      }
+      const topper = smooth((t - 7.55) / 1.5);
+      if (topper > 0) {
+        const light = ctx.createRadialGradient(0, 22, 1, 0, 22, 90);
+        light.addColorStop(0, '#ffc8dd28'); light.addColorStop(1, '#ed90ba00');
+        ctx.save(); ctx.globalAlpha = topper; ctx.fillStyle = light; ctx.fillRect(-100, -78, 200, 200); ctx.restore();
+        accents.drawButterfly(ctx, 0, 26, 107 * (.55 + .45 * ease(topper)), reduced ? 0 : time * .6, topper);
+        diamond(0, -17, 5, topper * .9, time);
+      }
+      const flight = smooth((t - 8.1) / 1.6);
+      if (flight > 0) {
+        const ft = reduced ? 0 : time;
+        accents.drawButterfly(ctx, -193 + Math.sin(ft * .4) * 8, 282 + Math.sin(ft * .7) * 10, 40, ft * .8 + 1, flight * .87);
+        accents.drawButterfly(ctx, 231 + Math.cos(ft * .35) * 9, 389 + Math.sin(ft * .6) * 11, 48, ft * .7 + 3, flight * .9);
+        accents.drawButterfly(ctx, -289 + Math.sin(ft * .3) * 10, 576 + Math.cos(ft * .5) * 12, 37, ft * .8 + 6, flight * .7);
+      }
+    }
+
+    function fireflyDust(t) {
+      if (t < 1.2) return;
+      ctx.save();
+      for (let i = 0; i < 30; i++) {
+        const phase = (t * .065 + i * .618) % 1, y = 765 - phase * 750;
+        const treeRadius = (1 - (765 - y) / 900) * 300;
+        const x = Math.sin(i * 74.1 + t * .13) * treeRadius;
+        const a = Math.sin(phase * Math.PI) * .38 * smooth((t - 2) / 4);
+        ctx.globalAlpha = a; ctx.fillStyle = i % 3 ? '#f9c9df' : '#ffda9e';
+        ctx.beginPath(); ctx.arc(x, y, i % 4 === 0 ? 1.8 : 1, 0, TAU); ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawParticles(dt) {
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i]; p.life -= dt;
+        if (p.life <= 0) { particles.splice(i, 1); continue; }
+        p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 10 * dt;
+        const a = Math.min(1, p.life) * p.alpha;
+        if (p.star) diamond(p.x, p.y, p.size, a, p.life);
+        else { ctx.fillStyle = `rgba(${p.pink ? '249,186,214' : '255,218,160'},${a})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, TAU); ctx.fill(); }
+      }
+    }
+
+    function render(now) {
+      animationId = 0;
+      const dt = lastFrame ? Math.min((now - lastFrame) / 1000, .05) : .016;
+      lastFrame = now;
+      elapsed = reduced ? 12 : (now - start) / 1000;
+      const growth = reduced ? 12 : Math.min(12, elapsed * GROWTH_SPEED);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+      atmosphere(reduced ? 0 : elapsed, dt);
+      ctx.save(); ctx.translate(originX, groundY - 780 * scale); ctx.scale(scaleX, scale);
+      floor(elapsed, smooth(growth / 2));
+      ribbon(growth, false, elapsed); trunk(growth); boughs(growth, elapsed); ribbon(growth, true, elapsed);
+      decorations(growth, elapsed); fireflyDust(reduced ? 12 : elapsed);
+      if (sparkleBoost > 0) { sparkleBoost -= dt; diamond(0, 25, 9 + sparkleBoost * 3, clamp(sparkleBoost * .6), elapsed); }
+      drawParticles(dt); ctx.restore();
+      if (window.ChristmasSnow) window.ChristmasSnow.draw(ctx, reduced ? 0 : elapsed, dt, {enabled: snowOn, reduced});
+      if (growth >= 7.4) greeting.classList.add('art-visible');
+      if (growth >= 9.7 && !finished) {
+        finished = true; statusText.textContent = '圣诞快乐，愿你被温柔环绕'; statusBox.classList.add('complete'); caption.classList.add('visible');
+        giftPlacements.forEach(gift => { gift.element.disabled = false; gift.element.classList.add('ready'); });
+        window.ChristmasAudio?.chime('wish');
+      }
+      if (!document.hidden && !modalOpen && (!reduced || particles.length > 0)) animationId = requestAnimationFrame(render);
+    }
+
+    function replay() {
+      start = performance.now(); lastFrame = 0; finished = false; particles.length = 0; sparkleBoost = 0;
+      caption.classList.remove('visible'); statusBox.classList.remove('complete'); wishNote.classList.remove('show');
+      greeting.classList.remove('art-visible');
+      giftPlacements.forEach(gift => { gift.element.disabled = true; gift.element.classList.remove('ready'); });
+      statusText.textContent = reduced ? '圣诞快乐，愿你被温柔环绕' : '一棵小树，正在为你生长';
+      if (!animationId) animationId = requestAnimationFrame(render);
+    }
+
+    document.getElementById('replay').addEventListener('click', replay);
+    giftPlacements.forEach(gift => gift.element.addEventListener('click', () => { window.ChristmasGift?.open(gift.kind); }));
+    window.addEventListener('christmas:gift-reveal', () => { window.ChristmasAudio?.chime('gift'); });
+    window.addEventListener('christmas:gift-open', () => { modalOpen = true; cancelAnimationFrame(animationId); animationId = 0; });
+    window.addEventListener('christmas:gift-close', () => { modalOpen = false; lastFrame = 0; if (!animationId) animationId = requestAnimationFrame(render); });
+    function updateAudio(event) {
+      const state = event?.detail || window.ChristmasAudio?.state();
+      if (!state) return;
+      audioButton.setAttribute('aria-pressed', String(state.playing));
+      audioButton.disabled = !state.available;
+      document.getElementById('audio-label').textContent = !state.available ? '铃音不可用' : state.playing ? '铃音已开启' : !state.unlocked ? '开启铃音' : state.enabled ? '铃音待播放' : '铃音已关闭';
+    }
+    window.addEventListener('christmas:audio-state', updateAudio);
+    audioButton.addEventListener('click', () => { void window.ChristmasAudio?.toggle(); });
+    function unlockSound(event) {
+      if (event.target.closest('#audio-toggle')) return;
+      if (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ') return;
+      void window.ChristmasAudio?.unlock();
+    }
+    document.addEventListener('pointerdown', unlockSound, { capture: true });
+    document.addEventListener('touchstart', unlockSound, { capture: true, passive: true });
+    document.addEventListener('keydown', unlockSound, { capture: true });
+    updateAudio();
+    document.getElementById('snow').addEventListener('click', event => {
+      snowOn = !snowOn;
+      event.currentTarget.setAttribute('aria-pressed', String(snowOn));
+      document.getElementById('snow-label').textContent = snowOn ? '飘雪已开启' : '飘雪已关闭';
+      if (reduced && !animationId) render(performance.now());
+    });
+    document.getElementById('wish').addEventListener('click', event => {
+      window.ChristmasAudio?.chime('wish');
+      const quotes = ['愿你所盼，皆有回响', '愿你平安，也愿你自由', '愿你的冬天，有光有暖', '愿下一场雪，带来好消息'];
+      wishNote.textContent = quotes[wishCounter++ % quotes.length]; wishNote.classList.add('show');
+      clearTimeout(wishTimer); wishTimer = setTimeout(() => wishNote.classList.remove('show'), 3200);
+      if (reduced) return;
+      const box = canvas.getBoundingClientRect();
+      const keyboard = event.detail === 0;
+      const x = keyboard ? 0 : (event.clientX - box.left - originX) / scaleX;
+      const y = keyboard ? 110 : (event.clientY - box.top - groundY) / scale + 780;
+      sparkleBoost = 1.8;
+      const count = Math.min(65, 160 - particles.length);
+      for (let i = 0; i < count; i++) {
+        const a = rand() * TAU, speed = 17 + rand() * 85;
+        particles.push({ x, y, vx: Math.cos(a) * speed, vy: Math.sin(a) * speed - 22, size: .7 + rand() * 2, life: 1.6 + rand() * 1.5, alpha: .5 + rand() * .5, star: i % 10 === 0, pink: i % 3 === 0 });
+      }
+      if (!animationId) animationId = requestAnimationFrame(render);
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) { pausedAt = performance.now(); cancelAnimationFrame(animationId); animationId = 0; }
+      else { if (pausedAt) start += performance.now() - pausedAt; pausedAt = 0; lastFrame = 0; if (!animationId && !modalOpen) animationId = requestAnimationFrame(render); }
+    });
+    function motionChanged(event) {
+      reduced = event.matches;
+      if (reduced) { start = performance.now() - 12000; particles.length = 0; sparkleBoost = 0; }
+      if (!animationId) animationId = requestAnimationFrame(render);
+    }
+    if (motionQuery.addEventListener) motionQuery.addEventListener('change', motionChanged);
+    else motionQuery.addListener(motionChanged);
+    if (window.ResizeObserver) { const observer = new ResizeObserver(resize); observer.observe(page); }
+    else window.addEventListener('resize', resize, {passive:true});
+    window.addEventListener('orientationchange', () => setTimeout(resize, 200), {passive:true});
+    tierData.forEach((data, index) => tiers.push(makeTier(data, index)));
+    const combined = surface(700, 790);
+    for (let i = 5; i >= 0; i--) combined.ctx.drawImage(tiers[i], 0, 0, 700, 790);
+    fullBoughs = combined.canvas;
+    resize();
+    // Start the growth clock after the silk textures are ready, so every stage is visible.
+    start = performance.now(); animationId = requestAnimationFrame(render);
+  })();
+  </script>
+<style>
+  .gift-dialog{box-sizing:border-box;width:calc(100vw - 24px);max-width:480px;max-height:calc(var(--app-height,100vh) - 20px);margin:auto;padding:16px 12px 14px;border:0;overflow-x:hidden;overflow-y:auto;background:radial-gradient(ellipse at 50% 48%,#3d2337ed 0%,#281b2ce8 51%,#1c1421f5 100%);border-radius:28px;color:#f6e4df;box-shadow:0 28px 100px #100a1860;text-align:center;isolation:isolate}
+  .gift-dialog:not([open]){display:none}
+  .gift-fallback-backdrop{display:none;position:fixed;inset:0;z-index:1000;align-items:center;justify-content:center;background:#0d0813b8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .gift-fallback-backdrop.active{display:flex}
+  .gift-dialog.gift-fallback[open]{display:block;position:relative;inset:auto;margin:auto}
+  .gift-dialog{overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+  .gift-dialog::backdrop{background:#0d0813b8;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .gift-dialog[open]{animation:gift-modal-enter .45s cubic-bezier(.16,1,.3,1) both}
+  .gift-dialog .gift-close{position:absolute;top:10px;right:10px;z-index:2;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid #d9b4c22b;border-radius:50%;background:#4c314366;color:#dac1ca;cursor:pointer;transition:background .2s,transform .2s}
+  .gift-dialog .gift-close:hover{background:#624359;transform:rotate(90deg)}
+  .gift-dialog .gift-close:active{transform:scale(.95)}
+  .gift-dialog .gift-close:focus-visible,.gift-dialog .gift-again:focus-visible{outline:2px solid #e5c596;outline-offset:4px}
+  .gift-kicker{margin:8px 32px 0;color:#d0acb7;font-family:Georgia,"Times New Roman",serif;font-style:italic;font-size:18px;line-height:22px;letter-spacing:.01em}
+  .gift-illustration{display:block;width:100%;height:calc(var(--app-height,100vh) - 225px);max-height:420px;min-height:130px;margin:0 auto -2px;overflow:visible}
+  .gift-heading{margin:0;color:#f8dfdf;font-family:"STKaiti","KaiTi","Songti SC",serif;font-size:25px;font-weight:400;line-height:1.5;letter-spacing:.09em}
+  .gift-blessing{margin:6px 0 0;font-family:"Microsoft YaHei","PingFang SC",sans-serif;font-size:11px;line-height:1.8;letter-spacing:.12em;color:#c9a9ba}
+  .gift-again{display:inline-flex;align-items:center;gap:7px;justify-content:center;margin-top:10px;min-height:40px;padding:8px 13px;border:0;border-bottom:1px solid #d3ae8247;border-radius:0;background:transparent;color:#d8b98e;font-family:inherit;font-size:10px;letter-spacing:.15em;cursor:pointer;transition:color .2s,transform .2s}
+  .gift-again:hover{color:#ffe2b5;transform:translateY(-1px)}
+  .gift-again:active{transform:scale(.96)}
+  .gift-lid{transform-origin:240px 299px}
+  .gift-box-shake{transform-origin:240px 380px}
+  .gift-stocking-reveal{opacity:0;transform:translateY(165px) scale(.42);transform-origin:240px 285px}
+  .gift-stocking-sway{transform-origin:259px 101px}
+  .gift-radiance{opacity:0;transform-origin:240px 260px;transform:scale(.55)}
+  .gift-spark{opacity:0;transform-origin:240px 298px}
+  .gift-reveal-copy{opacity:0;transform:translateY(8px)}
+  .is-opening .gift-box-shake{animation:gift-box-shake .65s ease-in-out both}
+  .is-opening .gift-lid{animation:gift-lid-lift 1.15s .66s cubic-bezier(.16,1,.3,1) both}
+  .is-opening .gift-stocking-reveal{animation:gift-stocking-rise 1.3s .76s cubic-bezier(.16,1,.3,1) both}
+  .is-opening .gift-stocking-sway{animation:gift-stocking-sway 3.6s 2s ease-in-out infinite}
+  .is-opening .gift-radiance{animation:gift-radiance 2s .66s ease-out both}
+  .is-opening .gift-spark{animation:gift-confetti 1.9s calc(.7s + var(--delay,0s)) cubic-bezier(.14,.65,.23,1) both}
+  .is-opening .gift-reveal-copy{animation:gift-copy-in .8s 1.4s ease-out both}
+  @keyframes gift-modal-enter{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+  @keyframes gift-box-shake{0%,100%{transform:rotate(0)}16%,52%{transform:rotate(-3deg)}34%,70%{transform:rotate(3deg)}85%{transform:rotate(-1deg)}}
+  @keyframes gift-lid-lift{0%{transform:translate(0,0) rotate(0)}22%{transform:translate(-6px,-20px) rotate(-5deg)}75%,100%{transform:translate(-114px,-161px) rotate(-25deg)}}
+  @keyframes gift-stocking-rise{0%{opacity:0;transform:translateY(165px) scale(.42) rotate(-9deg)}18%{opacity:1}70%{opacity:1;transform:translateY(-12px) scale(1.04) rotate(3deg)}100%{opacity:1;transform:translateY(0) scale(1) rotate(0)}}
+  @keyframes gift-stocking-sway{0%,100%{transform:rotate(-3deg)}50%{transform:rotate(3deg)}}
+  @keyframes gift-radiance{0%{opacity:0;transform:scale(.55)}38%{opacity:1}100%{opacity:.62;transform:scale(1.15)}}
+  @keyframes gift-confetti{0%{opacity:0;transform:translate(0,0) scale(.4)}12%{opacity:1}72%{opacity:.8}100%{opacity:0;transform:translate(var(--dx),var(--dy)) rotate(var(--rot)) scale(.7)}}
+  @keyframes gift-copy-in{to{opacity:1;transform:translateY(0)}}
+  @media(max-width:420px){.gift-dialog{padding-top:16px;border-radius:23px}.gift-kicker{font-size:14px}.gift-heading{font-size:21px}.gift-blessing{font-size:10px;letter-spacing:.06em}.gift-illustration{max-height:420px}.gift-again{margin-top:10px}}
+  @media(prefers-reduced-motion:reduce){.gift-dialog[open],.is-opening *{animation:none!important}.is-opening .gift-lid{transform:translate(-114px,-161px) rotate(-25deg)}.is-opening .gift-stocking-reveal{opacity:1;transform:none}.is-opening .gift-radiance{opacity:.6;transform:scale(1.15)}.is-opening .gift-reveal-copy{opacity:1;transform:none}.is-opening .gift-spark{opacity:0}}
+</style>
+<dialog class="gift-dialog" id="gift-dialog" aria-labelledby="gift-heading" aria-describedby="gift-blessing">
+  <button class="gift-close" id="gift-close" type="button" aria-label="关闭圣诞惊喜" autofocus><svg viewBox="0 0 20 20" width="15" height="15" fill="none" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+  <p class="gift-kicker" lang="en">A little Christmas surprise</p>
+  <svg class="gift-illustration" viewBox="0 0 480 450" fill="none" role="img" aria-label="粉色礼盒打开，弹出一只白色绒边、红色针织的圣诞袜，周围洒落金色星光。">
+    <defs>
+      <radialGradient id="gift-halo"><stop stop-color="#ffd7a0" stop-opacity=".3"/><stop offset=".55" stop-color="#f3b6cc" stop-opacity=".12"/><stop offset="1" stop-color="#ef99bf" stop-opacity="0"/></radialGradient>
+      <linearGradient id="gift-box-front" x1="143" y1="306" x2="332" y2="409" gradientUnits="userSpaceOnUse"><stop stop-color="#b97591"/><stop offset=".6" stop-color="#98546f"/><stop offset="1" stop-color="#713d59"/></linearGradient>
+      <linearGradient id="gift-box-side" x1="320" y1="305" x2="349" y2="396" gradientUnits="userSpaceOnUse"><stop stop-color="#8e4f6c"/><stop offset="1" stop-color="#502b46"/></linearGradient>
+      <linearGradient id="gift-box-lid" x1="139" y1="282" x2="339" y2="313" gradientUnits="userSpaceOnUse"><stop stop-color="#d59ab0"/><stop offset="1" stop-color="#ae6e8b"/></linearGradient>
+      <linearGradient id="gift-ribbon" x1="225" y1="287" x2="250" y2="403" gradientUnits="userSpaceOnUse"><stop stop-color="#f2d6a5"/><stop offset=".55" stop-color="#d7b67e"/><stop offset="1" stop-color="#b68e5d"/></linearGradient>
+      <linearGradient id="gift-stocking-red" x1="147" y1="156" x2="290" y2="311" gradientUnits="userSpaceOnUse"><stop stop-color="#df6c7e"/><stop offset=".4" stop-color="#c04c64"/><stop offset=".78" stop-color="#a73854"/><stop offset="1" stop-color="#7d2946"/></linearGradient>
+      <linearGradient id="gift-fur" x1="192" y1="107" x2="292" y2="158" gradientUnits="userSpaceOnUse"><stop stop-color="#fff2de"/><stop offset=".55" stop-color="#f4e4da"/><stop offset="1" stop-color="#d2b9bd"/></linearGradient>
+      <linearGradient id="gift-toe" x1="134" y1="290" x2="193" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#da6478"/><stop offset="1" stop-color="#ae405c"/></linearGradient>
+      <pattern id="gift-knit" width="12" height="14" patternUnits="userSpaceOnUse"><path d="m2 2 4 6 4-6M2 9l4 5 4-5" stroke="#ffd5d0" stroke-opacity=".16" stroke-width="1" stroke-linecap="round"/></pattern>
+      <clipPath id="gift-sock-clip"><path d="M203 133 281 139c-7 40-12 73 2 109 12 29 2 49-24 63l-51 25c-28 14-65 12-77-10-12-23 7-38 29-49l43-22c4-37-4-82 0-122Z"/></clipPath>
+    </defs>
+    <ellipse cx="240" cy="413" rx="143" ry="11" fill="#120b19" fill-opacity=".32"/>
+    <g class="gift-radiance"><circle cx="240" cy="246" r="180" fill="url(#gift-halo)"/><path d="M240 65v35M240 350v32M78 228h32M376 228h31M116 105l21 24M344 326l23 23M107 339l25-21M351 121l25-23" stroke="#e5c59e" stroke-opacity=".15" stroke-width="1.5"/></g>
+    <g class="gift-box-shake">
+      <path d="M146 305 178 287h171l-30 21H146Z" fill="#5d304b"/>
+      <path d="m319 308 30-21v108l-30 17V308Z" fill="url(#gift-box-side)"/>
+      <path d="M146 308h173v104H146V308Z" fill="url(#gift-box-front)" stroke="#efbdd027"/>
+      <path d="M228 308h21v104h-21V308Z" fill="url(#gift-ribbon)"/>
+      <path d="M146 352h173v9H146v-9Z" fill="#d6b685" fill-opacity=".75"/>
+      <path d="m319 352 30-18v9l-30 18v-9Z" fill="#b28c60"/>
+      <path d="M153 314v91M313 315v91" stroke="#f4c2d0" stroke-opacity=".14"/>
+      <path d="M152 409h161" stroke="#e4a9bc" stroke-opacity=".28"/>
+    </g>
+    <g id="gift-sparks" aria-hidden="true"></g>
+    <g class="gift-stocking-reveal">
+      <g class="gift-stocking-sway">
+        <g id="gift-item-stocking" data-gift-kind="stocking">
+        <path d="M257 115c-4-14-6-31 5-31 10 0 12 14 9 27" stroke="#b34861" stroke-width="8" stroke-linecap="round"/>
+        <path d="M257 112c-3-10-4-23 5-24 6 0 8 9 7 16" stroke="#f0a5ab" stroke-opacity=".52" stroke-width="1.5" stroke-linecap="round"/>
+        <path d="M203 133 281 139c-7 40-12 73 2 109 12 29 2 49-24 63l-51 25c-28 14-65 12-77-10-12-23 7-38 29-49l43-22c4-37-4-82 0-122Z" fill="url(#gift-stocking-red)" stroke="#f3a7b2" stroke-opacity=".65" stroke-width="1.5"/>
+        <g clip-path="url(#gift-sock-clip)">
+          <path d="M111 127h194v226H111V127Z" fill="url(#gift-knit)"/>
+          <path d="M140 285c17 4 28 18 34 32 2 10 3 19 3 30h-63v-62h26Z" fill="url(#gift-toe)"/>
+          <path d="M274 222c-25 0-35 17-35 35 9 3 29 8 46 6l16-8-27-33Z" fill="#dc7182" fill-opacity=".65"/>
+          <path d="M141 285c22 7 33 22 34 53M241 255c1-19 11-28 30-29" stroke="#f3b1b7" stroke-opacity=".5" stroke-width="1.3" stroke-dasharray="2 3"/>
+          <path d="M212 155c-5 27 3 68 0 94" stroke="#f6b5bb" stroke-opacity=".28" stroke-width="3" stroke-linecap="round"/>
+        </g>
+        <g stroke="#f1d6a1" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M240 177v44m-19-33 38 22m-38 0 38-22M234 181l6 6 6-6M234 217l6-6 6 6M224 194l8-2-2-8M256 204l-8 2 2 8M224 204l8 2-2 8M256 194l-8-2 2-8"/>
+          <path d="m221 251 2 6 7 1-5 4 1 7-5-3-6 3 1-7-5-4 7-1 3-6Z" fill="#efd3a0" stroke-width=".7"/>
+        </g>
+        <path d="m194 110 90 7c7 1 12 6 11 13l-2 20c0 7-5 10-11 10l-86-7c-7 0-12-5-11-12l1-20c0-6 3-11 8-11Z" fill="url(#gift-fur)" stroke="#fff3e4" stroke-opacity=".67" stroke-width="1.3"/>
+        <path d="m193 111 4 3 5-3 6 4 5-3 6 4 6-3 6 4 6-3 6 4 6-3 6 4 6-3 6 4 7-2 4 4M192 150l6-3 5 4 6-3 5 4 6-3 5 4 6-3 5 4 6-3 5 4 6-3 5 4 6-3 5 4 5-3" stroke="#fff7ed" stroke-opacity=".67" stroke-width="2" stroke-linecap="round"/>
+        <path d="m202 121 1 18m9-16 1 19m9-18 1 18m10-17 1 18m10-18 1 18m10-17 1 17m10-15 1 16m10-15 1 15" stroke="#fff8ef" stroke-opacity=".45" stroke-width="1.2" stroke-linecap="round"/>
+        <g transform="translate(266 138) rotate(10)">
+          <path d="M0 0c-9-14-15-10-19-17 12-1 16 2 19 17ZM0 0c2-16 10-19 15-23 4 14-1 20-15 23Z" fill="#7b8a67" stroke="#cfcb9d" stroke-opacity=".45" stroke-width=".7"/>
+          <path d="m-14-13 14 13L12-19" stroke="#d9d4a9" stroke-opacity=".5" stroke-width=".6"/>
+          <circle r="4" fill="#b5445a"/><circle cx="6" cy="-1" r="3.5" fill="#d05c6b"/><circle cx="2" cy="5" r="3.5" fill="#a73950"/><circle cx="-1" cy="-1" r="1" fill="#efadb0"/>
+        </g>
+        </g>
+        <g id="gift-item-candy" data-gift-kind="candy" style="display:none">
+          <g transform="rotate(-10 247 223)">
+            <path d="M226 324V163c0-61 85-61 85 0v19" stroke="#d997a7" stroke-width="37" stroke-linecap="round"/>
+            <path d="M226 324V163c0-61 85-61 85 0v19" stroke="#fff0dc" stroke-width="33" stroke-linecap="round"/>
+            <path d="M226 324V163c0-61 85-61 85 0v19" stroke="#c9546c" stroke-width="31" stroke-dasharray="15 20"/>
+            <path d="M218 314V167c0-24 9-39 29-44" stroke="#fffaf0" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+            <path d="M224 229c-25-30-55-33-54-15 0 19 31 22 54 15Zm0 0c17-31 47-46 53-29 8 20-28 32-53 29Z" fill="#b75a76" stroke="#e8b3bf" stroke-width="1.4"/>
+            <path d="M222 229c-13 17-15 32-11 42l12-6 9 5c-4-19-2-30 1-43Z" fill="#9c4162"/>
+            <path d="M223 228c5 19 17 27 28 29l-2-12 9-5c-14-2-25-6-29-13Z" fill="#ca7b91"/>
+            <ellipse cx="226" cy="229" rx="8" ry="7" fill="#d698ab"/>
+            <path d="M279 167c-5-20-19-28-30-23 10 15 18 21 30 23Zm0 0c12-18 25-20 33-13-9 13-20 16-33 13Z" fill="#7b8e72" stroke="#d1cb9e" stroke-width=".7"/>
+            <circle cx="279" cy="169" r="5" fill="#b74460"/><circle cx="285" cy="173" r="4" fill="#dc8490"/>
+          </g>
+          <path d="m178 127 3 9 9 3-9 3-3 9-3-9-9-3 9-3 3-9Zm148 137 2 7 7 2-7 2-2 7-2-7-7-2 7-2 2-7Z" fill="#e9c893"/>
+          <circle cx="166" cy="284" r="2" fill="#f5ddac"/>
+        </g>
+        <g id="gift-item-gingerbread" data-gift-kind="gingerbread" style="display:none">
+          <defs><linearGradient id="gift-ginger-bake" x1="160" y1="106" x2="292" y2="334" gradientUnits="userSpaceOnUse"><stop stop-color="#e3ab73"/><stop offset=".48" stop-color="#c98b59"/><stop offset="1" stop-color="#9f6145"/></linearGradient></defs>
+          <path d="M215 170c-24-14-20-58 5-68 29-16 62 4 62 34 0 15-7 28-17 34l57 27c20 10 11 39-9 33l-35-14-3 38 27 50c13 24-18 41-34 22l-28-37-27 37c-18 19-48 1-35-22l27-50-3-38-35 14c-21 7-33-21-13-32l61-28Z" fill="url(#gift-ginger-bake)" stroke="#f4c995" stroke-width="2"/>
+          <path d="M215 170c-24-14-20-58 5-68 29-16 62 4 62 34 0 15-7 28-17 34l57 27c20 10 11 39-9 33l-35-14-3 38 27 50c13 24-18 41-34 22l-28-37-27 37c-18 19-48 1-35-22l27-50-3-38-35 14c-21 7-33-21-13-32l61-28Z" fill="none" stroke="#9c5a45" stroke-opacity=".25" stroke-width="8" transform="translate(5 7) scale(.98)"/>
+          <path d="M214 123c7-16 22-20 34-16m23 19c4 12 1 23-5 29" stroke="#fff0dc" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="226" cy="140" r="3.5" fill="#663c38"/><circle cx="255" cy="140" r="3.5" fill="#663c38"/>
+          <path d="M227 153q13 13 27 0" stroke="#fff2df" stroke-width="3" stroke-linecap="round"/>
+          <ellipse cx="214" cy="151" rx="6" ry="3.5" fill="#c66c6c" fill-opacity=".62"/><ellipse cx="267" cy="151" rx="6" ry="3.5" fill="#c66c6c" fill-opacity=".62"/>
+          <path d="M240 182c-20-16-32-15-29-3 2 11 14 12 29 3Zm0 0c18-17 33-17 29-4-3 11-15 14-29 4Z" fill="#ad4560" stroke="#e4a3aa" stroke-width="1"/>
+          <circle cx="240" cy="182" r="5" fill="#ce7586"/>
+          <path d="M158 205q5 10 12 5t12 5m117-9q6-8 13-1t12 0M186 311q9-3 12 5t12 6m59-4q4-10 12-5t12-2" stroke="#fff0db" stroke-width="4" stroke-linecap="round" fill="none"/>
+          <path d="M211 252q8 6 15 0t14 0 14 0 15 0" stroke="#fff0db" stroke-width="3" stroke-linecap="round" fill="none"/>
+          <circle cx="240" cy="211" r="5" fill="#fff0da"/><circle cx="240" cy="234" r="5" fill="#b74b62"/>
+          <g fill="#ffe3b5" fill-opacity=".35"><circle cx="211" cy="195" r="1.5"/><circle cx="268" cy="197" r="1.2"/><circle cx="216" cy="229" r="1.4"/><circle cx="260" cy="220" r="1.3"/><circle cx="231" cy="265" r="1.1"/><circle cx="212" cy="285" r="1.2"/><circle cx="278" cy="297" r="1.4"/><circle cx="196" cy="318" r="1.3"/></g>
+        </g>
+      </g>
+    </g>
+    <g class="gift-lid">
+      <path d="m137 283 30-17h184l-28 18H137Z" fill="#dca0b7"/>
+      <path d="M137 284h187v29H137v-29Z" fill="url(#gift-box-lid)" stroke="#f4cbd16b" stroke-width=".8"/>
+      <path d="m324 284 27-18v29l-27 18v-29Z" fill="#9a5d7b"/>
+      <path d="M227 284h23v29h-23v-29Z" fill="url(#gift-ribbon)"/>
+      <path d="m227 284 29-18h23l-29 18h-23Z" fill="#f0d5a7"/>
+      <path d="M240 277c-41-19-63-51-42-54 21-3 37 29 42 54Zm0 0c19-44 48-63 53-46 6 18-20 42-53 46Z" stroke="#eed4a5" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M240 277c-3 13-14 28-22 32m22-32c8 11 17 20 27 22" stroke="#e0bf8d" stroke-width="4" stroke-linecap="round"/>
+      <ellipse cx="240" cy="278" rx="7" ry="5" fill="#f1d6a8"/>
+      <path d="M141 288h179" stroke="#fce0d9" stroke-opacity=".35"/>
+    </g>
+  </svg>
+  <div class="gift-reveal-copy"><h2 class="gift-heading" id="gift-heading">你的圣诞惊喜，已送达</h2><p class="gift-blessing" id="gift-blessing">愿你的袜子里，装满好运与甜蜜</p></div>
+  <button class="gift-again" id="gift-again" type="button"><svg viewBox="0 0 20 20" width="13" height="13" fill="none" aria-hidden="true"><path d="M4 7a6.5 6.5 0 1 1-.1 5M4 3v4h4" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>再收一次惊喜</button>
+</dialog>
+<script>
+(function () {
+  'use strict';
+  var dialog = document.getElementById('gift-dialog');
+  var closeButton = document.getElementById('gift-close');
+  var sparks = document.getElementById('gift-sparks');
+  var illustration = dialog.querySelector('.gift-illustration');
+  var NS = 'http://www.w3.org/2000/svg';
+  var nativeDialog = typeof dialog.showModal === 'function';
+  var usedNative = false, revealTimer = 0, previousFocus = null, previousOverflow = '', openingFrame = 0;
+  var backdropPointer = false, currentKind = 'stocking';
+  var page = document.querySelector('main');
+  var oldAriaHidden = null, oldInert = false;
+  var backdrop = document.createElement('div');
+  backdrop.className = 'gift-fallback-backdrop';
+  document.body.appendChild(backdrop);
+  var gifts = {
+    stocking: { heading: '你的圣诞惊喜，已送达', blessing: '愿你的袜子里，装满好运与甜蜜', label: '粉色礼盒打开，弹出一只白色绒边、红色针织的圣诞袜。' },
+    candy: { heading: '送你一份甜甜的圣诞', blessing: '愿你往后的日子，都有甜蜜相伴', label: '粉色礼盒打开，弹出一支系着玫瑰丝带的红白条纹糖果手杖。' },
+    gingerbread: { heading: '暖暖的祝福，送给你', blessing: '愿你被温柔拥抱，被好运围绕', label: '粉色礼盒打开，弹出一个戴着玫瑰领结、装饰白色糖霜的姜饼小人。' }
+  };
+  function isOpen() { return dialog.hasAttribute('open'); }
+  function focus(element) { if (element) { try { element.focus({preventScroll:true}); } catch (_) { element.focus(); } } }
+  function choose(kind) {
+    currentKind = gifts[kind] ? kind : 'stocking';
+    var selected = gifts[currentKind];
+    var items = dialog.querySelectorAll('[data-gift-kind]');
+    for (var j = 0; j < items.length; j++) items[j].style.display = items[j].getAttribute('data-gift-kind') === currentKind ? '' : 'none';
+    dialog.setAttribute('data-kind',currentKind);
+    document.getElementById('gift-heading').textContent = selected.heading;
+    document.getElementById('gift-blessing').textContent = selected.blessing;
+    illustration.setAttribute('aria-label',selected.label);
+  }
+  for (var i = 0; i < 28; i++) {
+    var star = i % 4 === 0;
+    var el = document.createElementNS(NS, star ? 'path' : 'circle');
+    if (star) el.setAttribute('d','M240 291q2 5 7 7-5 2-7 7-2-5-7-7 5-2 7-7Z');
+    else { el.setAttribute('cx','240'); el.setAttribute('cy','298'); el.setAttribute('r',String(1 + (i % 3) * .7)); }
+    el.setAttribute('class','gift-spark'); el.setAttribute('fill', i % 3 ? '#f1cf97' : '#f3bbd2');
+    var angle = (i / 28) * Math.PI * 2;
+    el.style.setProperty('--dx',Math.cos(angle) * (100 + i % 5 * 16) + 'px');
+    el.style.setProperty('--dy',-115 + Math.sin(angle) * (100 + i % 4 * 18) + 'px');
+    el.style.setProperty('--rot',(i * 59) % 300 - 150 + 'deg');
+    el.style.setProperty('--delay',i % 5 * .035 + 's');
+    sparks.appendChild(el);
+  }
+  function play() {
+    clearTimeout(revealTimer); cancelAnimationFrame(openingFrame);
+    dialog.classList.remove('is-opening');
+    void dialog.offsetWidth;
+    openingFrame = requestAnimationFrame(function () {
+      openingFrame = 0;
+      if (!isOpen()) return;
+      dialog.classList.add('is-opening');
+      revealTimer = window.setTimeout(function () {
+        revealTimer = 0;
+        if (isOpen()) window.dispatchEvent(new CustomEvent('christmas:gift-reveal',{detail:{kind:currentKind}}));
+      }, window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 720);
+    });
+  }
+  function showFallback() {
+    usedNative = false;
+    dialog.classList.add('gift-fallback');
+    dialog.setAttribute('role','dialog'); dialog.setAttribute('aria-modal','true');
+    backdrop.appendChild(dialog); backdrop.classList.add('active'); dialog.setAttribute('open','');
+    if (page) {
+      oldAriaHidden = page.getAttribute('aria-hidden'); oldInert = Boolean(page.inert);
+      page.setAttribute('aria-hidden','true'); if ('inert' in page) page.inert = true;
+    }
+  }
+  function open(kind) {
+    choose(kind);
+    if (!isOpen()) {
+      previousFocus = document.activeElement;
+      previousOverflow = document.documentElement.style.overflow;
+      document.documentElement.style.overflow = 'hidden';
+      if (nativeDialog) {
+        try { dialog.showModal(); usedNative = true; }
+        catch (_) { nativeDialog = false; showFallback(); }
+      } else showFallback();
+      focus(closeButton);
+      window.dispatchEvent(new CustomEvent('christmas:gift-open',{detail:{kind:currentKind}}));
+    }
+    play();
+  }
+  function cleanup() {
+    clearTimeout(revealTimer); cancelAnimationFrame(openingFrame);
+    revealTimer = 0; openingFrame = 0; dialog.classList.remove('is-opening');
+    document.documentElement.style.overflow = previousOverflow;
+    backdrop.classList.remove('active');
+    if (!usedNative && page) {
+      if (oldAriaHidden === null) page.removeAttribute('aria-hidden'); else page.setAttribute('aria-hidden',oldAriaHidden);
+      if ('inert' in page) page.inert = oldInert;
+    }
+    if (previousFocus && previousFocus.isConnected) focus(previousFocus);
+    window.dispatchEvent(new CustomEvent('christmas:gift-close',{detail:{kind:currentKind}}));
+  }
+  function close() {
+    if (!isOpen()) return;
+    if (usedNative) dialog.close();
+    else { dialog.removeAttribute('open'); cleanup(); }
+  }
+  closeButton.addEventListener('click',close);
+  document.getElementById('gift-again').addEventListener('click',play);
+  backdrop.addEventListener('click',function(event) { if (event.target === backdrop) close(); });
+  dialog.addEventListener('pointerdown',function(event) {
+    var box = dialog.getBoundingClientRect();
+    backdropPointer = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+  });
+  dialog.addEventListener('click',function(event) {
+    var box = dialog.getBoundingClientRect();
+    var outside = event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom;
+    if (backdropPointer && outside) close(); backdropPointer = false;
+  });
+  document.addEventListener('keydown',function(event) {
+    if (!isOpen() || usedNative) return;
+    if (event.key === 'Escape' || event.keyCode === 27) { event.preventDefault(); close(); return; }
+    if (event.key !== 'Tab' && event.keyCode !== 9) return;
+    var last = document.getElementById('gift-again');
+    if (event.shiftKey && document.activeElement === closeButton) { event.preventDefault(); focus(last); }
+    else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); focus(closeButton); }
+    else if (!dialog.contains(document.activeElement)) { event.preventDefault(); focus(closeButton); }
+  },true);
+  dialog.addEventListener('close',cleanup);
+  window.ChristmasGift = Object.freeze({open:open,close:close});
+})();
+</script>
+
+</body>
+</html>
