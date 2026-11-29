@@ -43,7 +43,7 @@
     .quiet{background:#20152250;color:#cdb2bd;border:1px solid #68485b}
     .quiet:hover{background:#422b3b;border-color:#9e7088}
     .quiet[aria-pressed="false"]{color:#aa8e9f;border-color:#4c3649}
-    .audio[aria-pressed="true"] .sound-wave{animation:breathe 1.8s ease-in-out infinite}
+    .audio[data-playing="true"] .sound-wave{animation:breathe 1.8s ease-in-out infinite}
     .growth-status{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:18px;color:#a48b9a;font-size:9px;letter-spacing:.09em;min-height:18px}
     .status-dot{width:4px;height:4px;border-radius:50%;background:#e1c29b;animation:breathe 2.6s ease-in-out infinite}
     .growth-status.complete .status-dot{animation:none}
@@ -167,7 +167,7 @@
       <div class="actions">
         <button class="action replay" id="replay" type="button"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 7a6.5 6.5 0 1 1-.1 5M4 3v4h4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg>重新生长</button>
         <button class="action quiet snow" id="snow" type="button" aria-pressed="true"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 2v16M3.1 6l13.8 8M3.1 14l13.8-8M7.5 3.7 10 6l2.5-2.3M7.5 16.3 10 14l2.5 2.3M3.4 8.8l3.3-.9-.5-3.3M16.6 11.2l-3.3.9.5 3.3M3.4 11.2l3.3.9-.5 3.3M16.6 8.8l-3.3-.9.5-3.3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="snow-label">飘雪已开启</span></button>
-        <button class="action quiet audio" id="audio-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 4-4 3H3v6h3l4 3V4Z" stroke="currentColor" stroke-linejoin="round"/><path class="sound-wave" d="M13 7a4 4 0 0 1 0 6M15.5 4.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-linecap="round"/></svg><span id="audio-label">开启铃音</span></button>
+        <button class="action quiet audio" id="audio-toggle" type="button" aria-pressed="true" title="音乐默认开启，浏览器限制时轻触页面即可播放"><svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="m10 4-4 3H3v6h3l4 3V4Z" stroke="currentColor" stroke-linejoin="round"/><path class="sound-wave" d="M13 7a4 4 0 0 1 0 6M15.5 4.5a7.5 7.5 0 0 1 0 11" stroke="currentColor" stroke-linecap="round"/></svg><span id="audio-label">铃音已开启</span></button>
       </div>
       <div class="growth-status" id="growth-status"><i class="status-dot" aria-hidden="true"></i><span id="status-text" role="status" aria-live="polite">一棵小树，正在为你生长</span></div>
     </aside>
@@ -333,7 +333,7 @@ window.ChristmasAudio = (() => {
   const AudioEngine = window.AudioContext || window.webkitAudioContext;
   let available = Boolean(AudioEngine), enabled = true, unlocked = false;
   let context = null, master = null, music = null, effects = null;
-  let timer = null, starting = null, eventIndex = 0, cycleStart = 0, lastChime = -10;
+  let timer = null, eventIndex = 0, cycleStart = 0, lastChime = -10;
   const voices = new Set();
   const beat = 60 / 124;
   const pitch = { C3: 130.813, F3: 174.614, G3: 195.998, C4: 261.626,
@@ -379,7 +379,13 @@ window.ChristmasAudio = (() => {
     music = context.createGain(); music.gain.value = .75;
     effects = context.createGain(); effects.gain.value = .9;
     music.connect(master); effects.connect(master); master.connect(context.destination);
-    context.addEventListener('statechange', announce);
+    context.addEventListener('statechange', () => {
+      if (context.state === 'running') {
+        unlocked = true;
+        begin();
+      }
+      announce();
+    });
   }
 
   function bell(hz, when, length, volume, destination, pan = 0) {
@@ -450,29 +456,30 @@ window.ChristmasAudio = (() => {
 
   async function unlock() {
     if (!enabled || !available || document.hidden) return state();
-    // Only a real initial gesture may construct an audio engine. An unlocked one may resume.
-    if (!unlocked && navigator.userActivation && !navigator.userActivation.isActive) return state();
-    if (starting) return starting;
-    starting = (async () => {
-      try {
-        createContext();
-        if (!context) return state();
-        if (context.state === 'suspended' || context.state === 'interrupted') await context.resume();
-        if (context.state === 'running') unlocked = true;
-        if (enabled && !document.hidden) begin();
-      } catch (_) {
-        // A denied autoplay request leaves the button available for the next explicit gesture.
-        if (!context || context.state === 'closed') available = false;
-      } finally { announce(); }
-      return state();
-    })();
-    const pending = starting;
-    try { return await pending; } finally { if (starting === pending) starting = null; }
+    let timeout;
+    try {
+      createContext();
+      if (!context) return state();
+      if (context.state === 'suspended' || context.state === 'interrupted') {
+        // Autoplay may stay pending until a gesture. Every new gesture can retry immediately.
+        await Promise.race([
+          context.resume(),
+          new Promise(resolve => { timeout = setTimeout(resolve, 400); })
+        ]);
+      }
+      if (context.state === 'running') unlocked = true;
+      begin();
+    } catch (_) {
+      if (!context || context.state === 'closed') available = false;
+    } finally {
+      clearTimeout(timeout);
+      announce();
+    }
+    return state();
   }
 
   async function toggle() {
-    // The initial "enable bells" button should start sound even though music is enabled by default.
-    if (enabled && unlocked) { enabled = false; stop(); return state(); }
+    if (enabled) { enabled = false; stop(); return state(); }
     enabled = true; announce();
     return unlock();
   }
@@ -495,6 +502,8 @@ window.ChristmasAudio = (() => {
     } else if (enabled && unlocked) { void unlock(); }
   });
   window.addEventListener('pagehide', stop);
+  window.addEventListener('pageshow', () => { void unlock(); });
+  document.addEventListener('WeixinJSBridgeReady', () => { void unlock(); });
 
   return Object.freeze({ unlock, toggle, chime, state });
 })();
@@ -1027,9 +1036,11 @@ window.ChristmasAccents = (() => {
     function updateAudio(event) {
       const state = event?.detail || window.ChristmasAudio?.state();
       if (!state) return;
-      audioButton.setAttribute('aria-pressed', String(state.playing));
+      audioButton.setAttribute('aria-pressed', String(state.enabled && state.available));
+      audioButton.dataset.playing = String(state.playing);
       audioButton.disabled = !state.available;
-      document.getElementById('audio-label').textContent = !state.available ? '铃音不可用' : state.playing ? '铃音已开启' : !state.unlocked ? '开启铃音' : state.enabled ? '铃音待播放' : '铃音已关闭';
+      document.getElementById('audio-label').textContent = !state.available ? '铃音不可用' : state.enabled ? '铃音已开启' : '铃音已关闭';
+      audioButton.title = !state.available ? '当前浏览器不支持铃音' : !state.enabled ? '点击开启铃音' : state.playing ? '点击关闭铃音' : '音乐默认开启，轻触页面即可播放';
     }
     window.addEventListener('christmas:audio-state', updateAudio);
     audioButton.addEventListener('click', () => { void window.ChristmasAudio?.toggle(); });
@@ -1040,8 +1051,11 @@ window.ChristmasAccents = (() => {
     }
     document.addEventListener('pointerdown', unlockSound, { capture: true });
     document.addEventListener('touchstart', unlockSound, { capture: true, passive: true });
+    document.addEventListener('touchend', unlockSound, { capture: true, passive: true });
+    document.addEventListener('click', unlockSound, { capture: true });
     document.addEventListener('keydown', unlockSound, { capture: true });
     updateAudio();
+    void window.ChristmasAudio?.unlock();
     document.getElementById('snow').addEventListener('click', event => {
       snowOn = !snowOn;
       event.currentTarget.setAttribute('aria-pressed', String(snowOn));
